@@ -6,23 +6,35 @@ import { CloudOff, ShieldCheck } from 'lucide-react';
 import { Badge, Button, Input, PasswordField, Toast } from '@/components/ui';
 import { useDocScanner } from '@/components/app/store-provider';
 
-/** S02: Mobile Auth & Local-Only Onboarding (never blocks offline local scanning). */
+/** S02: Mobile Auth & Local-Only Onboarding wired to /api/auth/login. */
 export default function MobileAuthPage() {
   const router = useRouter();
   const { snapshot, store, setOffline } = useDocScanner();
   const [email, setEmail] = useState(snapshot.user.email);
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
 
-  const handleSignIn = (e: React.FormEvent) => {
+  const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email.includes('@') || password.length < 4) {
-      setError('Enter a valid email and at least 4 password characters.');
-      return;
+    setError(null);
+    setLoading(true);
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
+      const data = (await res.json()) as { error?: string };
+      if (!res.ok) throw new Error(data.error || 'Invalid credentials');
+      store.updatePreferences({ default_email_self: email });
+      setOffline(false);
+      router.push('/app');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Sign-in failed');
+    } finally {
+      setLoading(false);
     }
-    store.updatePreferences({ default_email_self: email });
-    setOffline(false);
-    router.push('/app');
   };
 
   return (
@@ -35,7 +47,7 @@ export default function MobileAuthPage() {
             DocScanner Mobile
           </h1>
           <p className="text-sm text-text-muted">
-            Sign in to sync with your own backend, or scan completely offline on this device.
+            Sign in (demo: demo-password-123) or scan completely offline on this device.
           </p>
         </div>
 
@@ -44,7 +56,7 @@ export default function MobileAuthPage() {
         <form onSubmit={handleSignIn} className="space-y-3">
           <Input label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
           <PasswordField label="Password" value={password} onChange={(e) => setPassword(e.target.value)} />
-          <Button type="submit" variant="primary" size="lg" className="w-full">
+          <Button type="submit" variant="primary" size="lg" className="w-full" loading={loading}>
             Sign In & Enable Cloud Sync
           </Button>
         </form>

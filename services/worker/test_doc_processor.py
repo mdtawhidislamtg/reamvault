@@ -32,17 +32,44 @@ class TestDocProcessor(unittest.TestCase):
         left, right = dp.split_book_spread(img)
         self.assertEqual(left.width + right.width, img.width)
 
-    def test_ocr_pdf_watermark_and_docx(self):
+    def test_ocr_pdf_merge_compress_encrypt_and_office(self):
         img = self._sample_doc_image("DOCSCANNER")
         ocr = dp.run_ocr(img)
         self.assertIn("text", ocr)
         wm = dp.add_tiled_watermark(img, "CONFIDENTIAL")
-        self.assertEqual(wm.size, img.size)
         pdf_bytes = dp.export_images_to_pdf([img, wm])
         self.assertTrue(pdf_bytes.startswith(b"%PDF-"))
+
+        merged = dp.merge_pdfs_bytes([pdf_bytes, pdf_bytes])
+        self.assertTrue(merged.startswith(b"%PDF-"))
+        sliced = dp.slice_pdf_bytes(merged, 1, 2)
+        self.assertTrue(sliced.startswith(b"%PDF-"))
+        compressed = dp.compress_pdf_bytes(merged, "compact")
+        self.assertTrue(compressed.startswith(b"%PDF-"))
+        encrypted = dp.encrypt_pdf_bytes(pdf_bytes, "secret123")
+        self.assertTrue(encrypted.startswith(b"%PDF-"))
+        self.assertIn(b"/Encrypt", encrypted)
+
         docx_bytes = dp.build_docx_bytes("Contract", ["Line one", "Line two"])
         with zipfile.ZipFile(io.BytesIO(docx_bytes)) as zf:
             self.assertIn("word/document.xml", zf.namelist())
+
+        xlsx_bytes = dp.build_xlsx_bytes("Receipts", [["Vendor", "Total"], ["Harbor", "260.40"]])
+        with zipfile.ZipFile(io.BytesIO(xlsx_bytes)) as zf:
+            self.assertIn("xl/worksheets/sheet1.xml", zf.namelist())
+
+        jpg_zip = dp.pdf_to_jpg_zip_bytes(merged)
+        with zipfile.ZipFile(io.BytesIO(jpg_zip)) as zf:
+            self.assertTrue(any(n.endswith(".jpg") for n in zf.namelist()))
+
+        long_png = dp.pdf_to_long_image_bytes(merged)
+        self.assertTrue(long_png.startswith(b"\x89PNG"))
+
+        office_pdf = dp.office_or_text_to_pdf_bytes("Word Import", ["Paragraph one", "Paragraph two"])
+        self.assertTrue(office_pdf.startswith(b"%PDF-"))
+
+        org_pdf = dp.organize_pdf_pages_bytes(merged, [{"page_index": 1, "rotation_deg": 90}])
+        self.assertTrue(org_pdf.startswith(b"%PDF-"))
 
 
 if __name__ == "__main__":

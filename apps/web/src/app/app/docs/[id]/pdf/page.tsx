@@ -3,12 +3,12 @@
 import React, { use, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Download, Lock, Printer, ShieldCheck } from 'lucide-react';
-import { buildCleanPdfBytes, type Orientation, type PageSize } from '@docscanner/shared';
+import { type Orientation, type PageSize } from '@docscanner/shared';
 import { AppShell } from '@/components/app/app-shell';
 import { useDocScanner } from '@/components/app/store-provider';
 import { Badge, Button, Modal, PasswordField, Toast } from '@/components/ui';
 
-/** S22: Watermark-Free HD PDF Preview, Page Settings, Compression & Access Password. */
+/** S22: Watermark-Free HD PDF Preview, Compression, Ghostscript Encryption & Download. */
 export default function PdfPreviewPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const router = useRouter();
@@ -25,6 +25,7 @@ export default function PdfPreviewPage({ params }: { params: Promise<{ id: strin
   const [pwd1, setPwd1] = useState('');
   const [pwd2, setPwd2] = useState('');
   const [pwdError, setPwdError] = useState<string | null>(null);
+  const [downloading, setDownloading] = useState(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   if (!doc) {
@@ -54,30 +55,45 @@ export default function PdfPreviewPage({ params }: { params: Promise<{ id: strin
     store.updateDocument(doc.id, { is_password_protected: true, pdf_password: pwd1 });
     setPwdError(null);
     setPwdOpen(false);
-    setToastMsg('PDF access password enabled.');
+    setToastMsg('PDF access password enabled (128-bit encrypted export).');
   };
 
-  const handleDownloadPdf = () => {
-    const pdfInputs = pages.map((pg, idx) => {
-      const ocr = store.getOcrForPage(pg.id);
-      return {
-        title: `${doc.title} — Page ${idx + 1}`,
-        lines: ocr ? ocr.raw_text.split('\n') : [`Filter: ${pg.filter_mode} | ${pg.width_px}x${pg.height_px}px`, 'Exported watermark-free by DocScanner Suite.'],
-      };
-    });
-    const bytes = buildCleanPdfBytes(
-      pdfInputs,
-      { page_size: pageSize, orientation, margin_mm: marginMm, show_page_numbers: pageNumbers },
-      doc.title,
-    );
-    const blob = new Blob([bytes.buffer as ArrayBuffer], { type: 'application/pdf' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${doc.title.replace(/[^a-zA-Z0-9_-]/g, '_')}.pdf`;
-    a.click();
-    URL.revokeObjectURL(url);
-    setToastMsg(`Downloaded watermark-free ${pageSize} PDF (${(bytes.byteLength / 1024).toFixed(1)} KB).`);
+  const handleDownloadPdf = async () => {
+    setDownloading(true);
+    try {
+      const pdfInputs = pages.map((pg, idx) => {
+        const ocr = store.getOcrForPage(pg.id);
+        return {
+          title: `${doc.title} — Page ${idx + 1}`,
+          lines: ocr
+            ? ocr.raw_text.split('\n')
+            : [`Filter: ${pg.filter_mode} | ${pg.width_px}x${pg.height_px}px`, 'Exported watermark-free by DocScanner Suite.'],
+        };
+      });
+
+      const res = await fetch('/api/export-pdf', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: doc.title,
+          pages: pdfInputs,
+          pdf_settings: { page_size: pageSize, orientation, margin_mm: marginMm, show_page_numbers: pageNumbers },
+          compress_preset: compressPreset,
+          password: doc.is_password_protected ? doc.pdf_password : undefined,
+        }),
+      });
+      if (!res.ok) throw new Error('PDF export failed');
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${doc.title.replace(/[^a-zA-Z0-9_-]/g, '_')}.pdf`;
+      a.click();
+      URL.revokeObjectURL(url);
+      setToastMsg(`Downloaded watermark-free ${pageSize} PDF (${(blob.size / 1024).toFixed(1)} KB).`);
+    } finally {
+      setDownloading(false);
+    }
   };
 
   return (
@@ -101,7 +117,7 @@ export default function PdfPreviewPage({ params }: { params: Promise<{ id: strin
             <Button variant="secondary" size="sm" leftIcon={<Printer className="h-4 w-4" />} onClick={() => window.print()}>
               Print
             </Button>
-            <Button variant="primary" size="sm" leftIcon={<Download className="h-4 w-4" />} onClick={handleDownloadPdf}>
+            <Button variant="primary" size="sm" loading={downloading} leftIcon={<Download className="h-4 w-4" />} onClick={handleDownloadPdf}>
               Download PDF
             </Button>
           </div>
@@ -189,7 +205,7 @@ export default function PdfPreviewPage({ params }: { params: Promise<{ id: strin
         open={pwdOpen}
         onClose={() => setPwdOpen(false)}
         title="Set PDF Access Password"
-        description="Require this password before viewing or exporting the PDF."
+        description="Require this password before opening the downloaded PDF."
         footer={
           <>
             <Button variant="ghost" onClick={() => setPwdOpen(false)}>Cancel</Button>

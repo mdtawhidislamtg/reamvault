@@ -2,37 +2,61 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { HardDrive, HelpCircle, Lock, RefreshCw, Shield, Trash2 } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { HardDrive, HelpCircle, Lock, LogOut, RefreshCw, Shield, Trash2, UserX } from 'lucide-react';
 import { FILTER_PRESETS, type FilterMode, type PageSize } from '@docscanner/shared';
 import { AppShell } from '@/components/app/app-shell';
 import { useDocScanner } from '@/components/app/store-provider';
-import { Badge, Button, Input, Toast } from '@/components/ui';
+import { Badge, Button, Input, Modal, Toast } from '@/components/ui';
 
-/** S08: Me / Profile, Sync Settings, Scan Defaults, App Lock, Cache & Help/FAQ. */
+/** S08: Me / Profile, Sync Settings, Scan Defaults, App Lock, Sign Out Everywhere & Account Deletion. */
 export default function MeAndSettingsPage() {
+  const router = useRouter();
   const { snapshot, store, resetWorkspace } = useDocScanner();
   const user = snapshot.user;
   const prefs = user.preferences;
 
   const [emailSelf, setEmailSelf] = useState(user.default_email_self ?? user.email);
   const [namingTemplate, setNamingTemplate] = useState(prefs.naming_template);
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+
+  const handleSavePrefs = async () => {
+    store.updatePreferences({ default_email_self: emailSelf, naming_template: namingTemplate });
+    await fetch('/api/me', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ default_email_self: emailSelf, preferences: { ...prefs, naming_template: namingTemplate } }),
+    }).catch(() => null);
+    setToastMsg('Preferences saved.');
+  };
+
+  const handleLogoutAll = async () => {
+    await fetch('/api/auth/logout-all', { method: 'POST' }).catch(() => null);
+    setToastMsg('Signed out from all active sessions.');
+  };
+
+  const handleDeleteAccount = async () => {
+    await fetch('/api/me', { method: 'DELETE' }).catch(() => null);
+    resetWorkspace();
+    setDeleteConfirmOpen(false);
+    router.push('/');
+  };
 
   return (
     <AppShell title="Me & Settings">
       <div className="space-y-6 max-w-3xl">
         {toastMsg && <Toast variant="success" message={toastMsg} onDismiss={() => setToastMsg(null)} />}
 
-        {/* Profile & Own Storage */}
         <section className="rounded-lg border border-border bg-surface p-4 flex flex-wrap items-center justify-between gap-4">
           <div>
             <h2 className="text-base font-bold text-text">{user.display_name}</h2>
             <p className="text-xs text-text-muted">{user.email}</p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Badge tone="success">
               <HardDrive className="h-3.5 w-3.5" aria-hidden="true" />
-              Used: {(user.storage_used_bytes / 1024 / 1024).toFixed(2)} MB / Unlimited (Own Storage)
+              Used: {(user.storage_used_bytes / 1024 / 1024).toFixed(2)} MB / Unlimited
             </Badge>
             <Link href="/app/auth">
               <Button size="sm" variant="secondary">Account</Button>
@@ -40,7 +64,6 @@ export default function MeAndSettingsPage() {
           </div>
         </section>
 
-        {/* Sync & Capture Defaults */}
         <section className="rounded-lg border border-border bg-surface p-4 space-y-4">
           <h2 className="text-sm font-semibold text-text">Sync & Document Scan Settings</h2>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -110,27 +133,25 @@ export default function MeAndSettingsPage() {
           </div>
 
           <div className="flex flex-wrap gap-2">
+            <Button size="sm" variant="primary" onClick={handleSavePrefs}>Save Settings</Button>
             <Button
               size="sm"
-              variant="primary"
+              variant="secondary"
+              leftIcon={<RefreshCw className="h-3.5 w-3.5" />}
               onClick={() => {
-                store.updatePreferences({ default_email_self: emailSelf, naming_template: namingTemplate });
-                setToastMsg('Preferences saved.');
+                store.flushSyncQueue();
+                setToastMsg('Synced queued changes.');
               }}
             >
-              Save Settings
-            </Button>
-            <Button size="sm" variant="secondary" leftIcon={<RefreshCw className="h-3.5 w-3.5" />} onClick={() => { store.flushSyncQueue(); setToastMsg('Synced queued changes.'); }}>
               Sync Now
             </Button>
           </div>
         </section>
 
-        {/* Security & Storage */}
         <section className="rounded-lg border border-border bg-surface p-4 space-y-3">
           <h2 className="text-sm font-semibold text-text flex items-center gap-2">
             <Shield className="h-4 w-4 text-accent-text" aria-hidden="true" />
-            Security, Recycle Bin & Cache
+            Security, Sessions & Account Deletion
           </h2>
           <div className="flex flex-wrap gap-2">
             <Button
@@ -152,23 +173,34 @@ export default function MeAndSettingsPage() {
                 Open Recycle Bin
               </Button>
             </Link>
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={() => {
-                resetWorkspace();
-                setToastMsg('Local cache cleared and demo seed restored.');
-              }}
-            >
-              Clear Local Cache & Reset Demo
+            <Button size="sm" variant="secondary" leftIcon={<LogOut className="h-3.5 w-3.5" />} onClick={handleLogoutAll}>
+              Sign Out Everywhere
+            </Button>
+            <Button size="sm" variant="danger" leftIcon={<UserX className="h-3.5 w-3.5" />} onClick={() => setDeleteConfirmOpen(true)}>
+              Delete Account
             </Button>
           </div>
           <p className="text-xs text-text-muted flex items-center gap-1.5 pt-1">
             <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
-            All features unlocked in this clean-room workspace (full HD PDF, unlimited OCR, e-signatures, cloud sync).
+            <Link href="/privacy" className="underline text-accent-text">Privacy Policy & Data Processors</Link>
           </p>
         </section>
       </div>
+
+      <Modal
+        open={deleteConfirmOpen}
+        onClose={() => setDeleteConfirmOpen(false)}
+        title="Delete Account Permanently?"
+        description="Removes your user record, folders, documents, OCR history, and uploaded blobs."
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setDeleteConfirmOpen(false)}>Cancel</Button>
+            <Button variant="danger" onClick={handleDeleteAccount}>Delete Everything</Button>
+          </>
+        }
+      >
+        <p className="text-sm text-text-muted">This action permanently deletes your backend account and clears local workspace state.</p>
+      </Modal>
     </AppShell>
   );
 }

@@ -40,8 +40,18 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         }
       }
     } catch {
-      // Ignore corrupt localStorage and continue with clean seed state
+      // Ignore corrupt localStorage
     }
+
+    // Hydrate from real authenticated backend session when present
+    fetch('/api/me')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: { user?: { email: string; display_name: string; default_email_self?: string; storage_used_bytes: number } } | null) => {
+        if (data?.user) {
+          store.updatePreferences({ default_email_self: data.user.default_email_self ?? data.user.email });
+        }
+      })
+      .catch(() => null);
 
     const unsub = store.subscribe(() => {
       const next = store.getSnapshot();
@@ -49,7 +59,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       try {
         window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
       } catch {
-        // Ignore storage quota errors in restricted environments
+        // Ignore storage quota errors
       }
     });
     return unsub;

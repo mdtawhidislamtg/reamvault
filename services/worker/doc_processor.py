@@ -2,18 +2,23 @@
 
 Uses legally usable open-source tools installed in the environment:
 - Pillow (MIT/HPND) for perspective warp, enhancement filters, watermarking, PDF assembly
-- Tesseract / pytesseract (Apache-2.0) for offline/server OCR + layout bounding boxes
+- Tesseract / pytesseract (Apache-2.0) for OCR + layout bounding boxes
 - pyzbar (MIT) for QR code scanning
-- Ghostscript / pure-Python ZIP-XML builders for DOCX/XLSX/PPTX/PDF utilities
+- Ghostscript CLI + pure-Python ZIP-XML builders for PDF merge/split/compress/encrypt & DOCX/XLSX/PPTX
 """
 
 from __future__ import annotations
 
+import argparse
+import base64
 import io
 import json
 import math
+import os
+import subprocess
+import sys
+import tempfile
 import zipfile
-from dataclasses import dataclass
 from typing import Any
 from xml.sax.saxutils import escape
 
@@ -39,7 +44,6 @@ def _solve_perspective_coeffs(
         matrix.append([0.0, 0.0, 0.0, dx, dy, 1.0, -sy * dx, -sy * dy])
         rhs.append(sy)
 
-    # Gaussian elimination with partial pivoting (8x8 system)
     n = 8
     aug = [row + [val] for row, val in zip(matrix, rhs)]
     for col in range(n):
@@ -110,7 +114,6 @@ def apply_scan_filter(
         eco = gray.point(lambda p: 255 if p > 160 else min(255, int(p * 1.15 + 48)))
         img = eco.convert("RGB")
     elif mode == "remove_shadow":
-        # Approximate illumination field via heavy blur & divide
         gray = ImageOps.grayscale(img)
         bg = gray.filter(ImageFilter.GaussianBlur(radius=max(8, min(img.size) // 24)))
         bg_px = bg.load()
@@ -237,6 +240,166 @@ def export_images_to_pdf(images: list[Image.Image]) -> bytes:
     return buf.getvalue()
 
 
+def _run_gs(args: list[str]) -> None:
+    proc = subprocess.run(["gs", "-dBATCH", "-dNOPAUSE", "-q", "-sDEVICE=pdfwrite", *args], capture_output=True, text=True, check=False)
+    if proc.returncode != 0:
+        raise RuntimeError(f"Ghostscript failed: {proc.stderr.strip()}")
+
+
+def merge_pdfs_bytes(pdf_blobs: list[bytes]) -> bytes:
+    """Merge multiple PDF byte payloads into one combined PDF."""
+    with tempfile.TemporaryDirectory() as tmp:
+        in_paths = []
+        for idx, blob in enumerate(pdf_blobs):
+            p = os.path.join(tmp, f"in_{idx}.pdf")
+            with open(p, "wb") as f:
+                f.write(blob)
+            in_paths.append(p)
+        out_p = os.path.join(tmp, "merged.pdf")
+        _run_gs([f"-sOutputFile={out_p}", *in_paths])
+        with open(out_p, "rb") as f:
+            return f.read()
+
+
+def slice_pdf_bytes(pdf_blob: bytes, first_page: int, last_page: int) -> bytes:
+    """Extract or split a contiguous page range (1-based inclusive) from a PDF."""
+    with tempfile.TemporaryDirectory() as tmp:
+        in_p = os.path.join(tmp, "in.pdf")
+        out_p = os.path.join(tmp, "out.pdf")
+        with open(in_p, "wb") as f:
+            f.write(pdf_blob)
+        _run_gs([f"-dFirstPage={max(1, first_page)}", f"-dLastPage={max(1, last_page)}", f"-sOutputFile={out_p}", in_p])
+        with open(out_p, "rb") as f:
+            return f.read()
+
+
+def compress_pdf_bytes(pdf_blob: bytes, preset: str = "ebook") -> bytes:
+    """Compress PDF using Ghostscript PDFSETTINGS (/screen, /ebook, /printer)."""
+    setting = {"compact": "/screen", "balanced": "/ebook", "hd": "/printer"}.get(preset, "/ebook")
+    with tempfile.TemporaryDirectory() as tmp:
+        in_p = os.path.join(tmp, "in.pdf")
+        out_p = os.path.join(tmp, "compressed.pdf")
+        with open(in_p, "wb") as f:
+            f.write(pdf_blob)
+        _run_gs([f"-dPDFSETTINGS={setting}", "-dCompatibilityLevel=1.4", f"-sOutputFile={out_p}", in_p])
+        with open(out_p, "rb") as f:
+            return f.read()
+
+
+def encrypt_pdf_bytes(pdf_blob: bytes, password: str) -> bytes:
+    """Encrypt PDF with an opening user password and owner password."""
+    with tempfile.TemporaryDirectory() as tmp:
+        in_p = os.path.join(tmp, "in.pdf")
+        out_p = os.path.join(tmp, "encrypted.pdf")
+        with open(in_p, "wb") as f:
+            f.write(pdf_blob)
+        _run_gs([
+            f"-sOwnerPassword={password}-owner",
+            f"-sUserPassword={password}",
+            "-dEncryptionR=3",
+            "-dKeyLength=128",
+            f"-sOutputFile={out_p}",
+            in_p,
+        ])
+        with open(out_p, "rb") as f:
+            return f.read()
+
+
+def pdf_to_jpg_zip_bytes(pdf_blob: bytes) -> bytes:
+    """Render each page of a PDF to high-res JPEG using Ghostscript and bundle into a ZIP."""
+    with tempfile.TemporaryDirectory() as tmp:
+        in_p = os.path.join(tmp, "in.pdf")
+        out_tpl = os.path.join(tmp, "page-%03d.jpg")
+        with open(in_p, "wb") as f:
+            f.write(pdf_blob)
+        proc = subprocess.run(
+            ["gs", "-dBATCH", "-dNOPAUSE", "-q", "-sDEVICE=jpeg", "-r150", f"-sOutputFile={out_tpl}", in_p],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if proc.returncode != 0:
+            raise RuntimeError(f"Ghostscript JPG render failed: {proc.stderr.strip()}")
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
+            for name in sorted(os.listdir(tmp)):
+                if name.endswith(".jpg"):
+                    zf.write(os.path.join(tmp, name), arcname=name)
+        return buf.getvalue()
+
+
+def pdf_to_long_image_bytes(pdf_blob: bytes) -> bytes:
+    """Render each PDF page to PNG via Ghostscript and stitch into a vertical Long Image."""
+    with tempfile.TemporaryDirectory() as tmp:
+        in_p = os.path.join(tmp, "in.pdf")
+        out_tpl = os.path.join(tmp, "page-%03d.png")
+        with open(in_p, "wb") as f:
+            f.write(pdf_blob)
+        proc = subprocess.run(
+            ["gs", "-dBATCH", "-dNOPAUSE", "-q", "-sDEVICE=png16m", "-r120", f"-sOutputFile={out_tpl}", in_p],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if proc.returncode != 0:
+            raise RuntimeError(f"Ghostscript PNG render failed: {proc.stderr.strip()}")
+        pages = [Image.open(os.path.join(tmp, n)) for n in sorted(os.listdir(tmp)) if n.endswith(".png")]
+        long_im = compose_long_image(pages)
+        out = io.BytesIO()
+        long_im.save(out, format="PNG")
+        return out.getvalue()
+
+
+def office_or_text_to_pdf_bytes(title: str, lines: list[str]) -> bytes:
+    """Render Office/TXT extracted text lines cleanly onto multi-page PDF via Pillow."""
+    page_w, page_h = 1240, 1754
+    pages: list[Image.Image] = []
+    img = Image.new("RGB", (page_w, page_h), (255, 255, 255))
+    draw = ImageDraw.Draw(img)
+    draw.text((80, 80), title, fill=(20, 23, 28))
+    y = 140
+    for line in lines or ["Document converted to PDF."]:
+        if y > page_h - 100:
+            pages.append(img)
+            img = Image.new("RGB", (page_w, page_h), (255, 255, 255))
+            draw = ImageDraw.Draw(img)
+            y = 80
+        draw.text((80, y), line[:110], fill=(40, 46, 56))
+        y += 32
+    pages.append(img)
+    return export_images_to_pdf(pages)
+
+
+def organize_pdf_pages_bytes(pdf_blob: bytes, page_ops: list[dict[str, int]]) -> bytes:
+    """Reorder, keep/delete, and rotate PDF pages via Ghostscript page rendering + PDF reassembly."""
+    with tempfile.TemporaryDirectory() as tmp:
+        in_p = os.path.join(tmp, "in.pdf")
+        out_tpl = os.path.join(tmp, "page-%03d.png")
+        with open(in_p, "wb") as f:
+            f.write(pdf_blob)
+        proc = subprocess.run(
+            ["gs", "-dBATCH", "-dNOPAUSE", "-q", "-sDEVICE=png16m", "-r150", f"-sOutputFile={out_tpl}", in_p],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if proc.returncode != 0:
+            raise RuntimeError(f"Ghostscript page render failed: {proc.stderr.strip()}")
+        src_files = sorted(n for n in os.listdir(tmp) if n.endswith(".png"))
+        out_pages: list[Image.Image] = []
+        for op in page_ops:
+            idx = int(op.get("page_index", 0))
+            rot = int(op.get("rotation_deg", 0))
+            if 0 <= idx < len(src_files):
+                im = Image.open(os.path.join(tmp, src_files[idx]))
+                if rot in (90, 180, 270):
+                    im = im.rotate(-rot, expand=True)
+                out_pages.append(im)
+        if not out_pages:
+            out_pages = [Image.open(os.path.join(tmp, n)) for n in src_files]
+        return export_images_to_pdf(out_pages)
+
+
 def build_docx_bytes(title: str, paragraphs: list[str]) -> bytes:
     """Generate a valid OpenXML .docx document without proprietary libraries."""
     body_xml = "".join(
@@ -271,3 +434,100 @@ def build_docx_bytes(title: str, paragraphs: list[str]) -> bytes:
         zf.writestr("_rels/.rels", rels)
         zf.writestr("word/document.xml", doc_xml)
     return buf.getvalue()
+
+
+def build_xlsx_bytes(sheet_name: str, rows: list[list[str]]) -> bytes:
+    """Generate a valid minimal OpenXML .xlsx workbook."""
+    row_xml = []
+    for r_idx, row in enumerate(rows or [["Document Export"]], start=1):
+        cells = "".join(
+            f'<c r="{chr(65 + c_idx)}{r_idx}" t="inlineStr"><is><t>{escape(str(val))}</t></is></c>'
+            for c_idx, val in enumerate(row[:26])
+        )
+        row_xml.append(f'<row r="{r_idx}">{cells}</row>')
+
+    sheet_xml = (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+        f'<sheetData>{"".join(row_xml)}</sheetData></worksheet>'
+    )
+    workbook_xml = (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" '
+        'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+        f'<sheets><sheet name="{escape(sheet_name[:31])}" sheetId="1" r:id="rId1"/></sheets></workbook>'
+    )
+    wb_rels = (
+        '<?xml version="1.0" encoding="UTF-8"?>'
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>'
+        '</Relationships>'
+    )
+    rels = (
+        '<?xml version="1.0" encoding="UTF-8"?>'
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>'
+        '</Relationships>'
+    )
+    content_types = (
+        '<?xml version="1.0" encoding="UTF-8"?>'
+        '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+        '<Default Extension="xml" ContentType="application/xml"/>'
+        '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
+        '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
+        '</Types>'
+    )
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr("[Content_Types].xml", content_types)
+        zf.writestr("_rels/.rels", rels)
+        zf.writestr("xl/workbook.xml", workbook_xml)
+        zf.writestr("xl/_rels/workbook.xml.rels", wb_rels)
+        zf.writestr("xl/worksheets/sheet1.xml", sheet_xml)
+    return buf.getvalue()
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument(
+        "command",
+        choices=["ocr", "docx", "xlsx", "compress_pdf", "encrypt_pdf", "merge_pdf", "slice_pdf", "pdf_to_jpg_zip", "pdf_to_long_image", "office_to_pdf", "organize_pdf"],
+    )
+    args = ap.parse_args()
+    payload = json.loads(sys.stdin.read())
+    if args.command == "docx":
+        out = build_docx_bytes(payload.get("title", "Document"), payload.get("paragraphs", []))
+        print(json.dumps({"base64": base64.b64encode(out).decode(), "size": len(out)}))
+    elif args.command == "xlsx":
+        out = build_xlsx_bytes(payload.get("sheet", "Sheet1"), payload.get("rows", []))
+        print(json.dumps({"base64": base64.b64encode(out).decode(), "size": len(out)}))
+    elif args.command == "compress_pdf":
+        out = compress_pdf_bytes(base64.b64decode(payload["pdf_base64"]), payload.get("preset", "balanced"))
+        print(json.dumps({"base64": base64.b64encode(out).decode(), "size": len(out)}))
+    elif args.command == "encrypt_pdf":
+        out = encrypt_pdf_bytes(base64.b64decode(payload["pdf_base64"]), payload["password"])
+        print(json.dumps({"base64": base64.b64encode(out).decode(), "size": len(out)}))
+    elif args.command == "merge_pdf":
+        blobs = [base64.b64decode(b) for b in payload["pdfs_base64"]]
+        out = merge_pdfs_bytes(blobs)
+        print(json.dumps({"base64": base64.b64encode(out).decode(), "size": len(out)}))
+    elif args.command == "slice_pdf":
+        out = slice_pdf_bytes(base64.b64decode(payload["pdf_base64"]), int(payload.get("first_page", 1)), int(payload.get("last_page", 1)))
+        print(json.dumps({"base64": base64.b64encode(out).decode(), "size": len(out)}))
+    elif args.command == "pdf_to_jpg_zip":
+        out = pdf_to_jpg_zip_bytes(base64.b64decode(payload["pdf_base64"]))
+        print(json.dumps({"base64": base64.b64encode(out).decode(), "size": len(out)}))
+    elif args.command == "pdf_to_long_image":
+        out = pdf_to_long_image_bytes(base64.b64decode(payload["pdf_base64"]))
+        print(json.dumps({"base64": base64.b64encode(out).decode(), "size": len(out)}))
+    elif args.command == "office_to_pdf":
+        out = office_or_text_to_pdf_bytes(payload.get("title", "Document"), payload.get("lines", []))
+        print(json.dumps({"base64": base64.b64encode(out).decode(), "size": len(out)}))
+    elif args.command == "organize_pdf":
+        out = organize_pdf_pages_bytes(base64.b64decode(payload["pdf_base64"]), payload.get("page_ops", []))
+        print(json.dumps({"base64": base64.b64encode(out).decode(), "size": len(out)}))
+
+
+if __name__ == "__main__":
+    main()
