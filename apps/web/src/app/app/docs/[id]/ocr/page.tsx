@@ -1,9 +1,10 @@
 'use client';
 
-import React, { Suspense, use, useState } from 'react';
+import React, { Suspense, use, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Copy, FileText, Languages, ScanText, SlidersHorizontal } from 'lucide-react';
 import { AppShell, ScreenSkeleton } from '@/components/app/app-shell';
+import { ProtectedDocumentGate } from '@/components/app/protected-doc-gate';
 import { useDocScanner } from '@/components/app/store-provider';
 import { Badge, BottomActionToolbar, Button, Input, SegmentedToggle, Toast } from '@/components/ui';
 
@@ -28,6 +29,10 @@ function OcrInner({ docId }: { docId: string }) {
   const [view, setView] = useState<'image' | 'word'>('word');
   const [title, setTitle] = useState(doc?.title ?? 'OCR Result');
   const [engine, setEngine] = useState<'local_fast' | 'cloud_precise'>(offline ? 'local_fast' : 'cloud_precise');
+
+  useEffect(() => {
+    if (offline) setEngine('local_fast');
+  }, [offline]);
   const [selectedLangs, setSelectedLangs] = useState<string[]>(['English']);
   const [rangeNote, setRangeNote] = useState('Full page');
   const [text, setText] = useState(
@@ -86,6 +91,7 @@ function OcrInner({ docId }: { docId: string }) {
   };
 
   return (
+    <ProtectedDocumentGate doc={doc}>
     <AppShell title="OCR & Word Export" onBack={() => router.push(`/app/docs/${docId}`)}>
       <div className="space-y-4 max-w-3xl">
         {toastMsg && <Toast variant="success" message={toastMsg} onDismiss={() => setToastMsg(null)} />}
@@ -201,6 +207,7 @@ function OcrInner({ docId }: { docId: string }) {
         />
       </div>
     </AppShell>
+    </ProtectedDocumentGate>
   );
 }
 

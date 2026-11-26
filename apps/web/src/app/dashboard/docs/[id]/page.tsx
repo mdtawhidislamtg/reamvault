@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Download, Link2, MessageSquare, PenTool, ScanText } from 'lucide-react';
 import { buildCleanPdfBytes } from '@docscanner/shared';
+import { ProtectedDocumentGate } from '@/components/app/protected-doc-gate';
 import { useDocScanner } from '@/components/app/store-provider';
 import { Badge, Button, Input, SegmentedToggle, Toast } from '@/components/ui';
 
@@ -53,6 +54,7 @@ export default function WebDocumentViewerPage({ params }: { params: Promise<{ id
   };
 
   return (
+    <ProtectedDocumentGate doc={doc}>
     <div className="min-h-screen flex flex-col bg-bg text-text">
       <header className="h-header border-b border-border px-4 sm:px-6 flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
@@ -83,9 +85,9 @@ export default function WebDocumentViewerPage({ params }: { params: Promise<{ id
         </div>
       )}
 
-      <div className="flex-1 grid lg:grid-cols-12">
+      <main className="flex-1 grid lg:grid-cols-12">
         {/* Thumbnail Rail */}
-        <aside className="lg:col-span-2 border-b lg:border-b-0 lg:border-r border-border bg-surface p-3 flex lg:flex-col gap-2 overflow-auto">
+        <aside aria-label="Page thumbnails" className="lg:col-span-2 border-b lg:border-b-0 lg:border-r border-border bg-surface p-3 flex lg:flex-col gap-2 overflow-auto">
           {pages.map((pg, idx) => (
             <button
               key={pg.id}
@@ -104,7 +106,7 @@ export default function WebDocumentViewerPage({ params }: { params: Promise<{ id
         </aside>
 
         {/* Center Page Canvas */}
-        <section className="lg:col-span-6 bg-surface/50 p-6 flex items-center justify-center">
+        <div className="lg:col-span-6 bg-surface/50 p-6 flex items-center justify-center">
           {activePage && (
             <img
               src={activePage.image_data_url}
@@ -112,10 +114,10 @@ export default function WebDocumentViewerPage({ params }: { params: Promise<{ id
               className="max-h-[640px] w-auto rounded-sm border border-border bg-bg shadow-pop"
             />
           )}
-        </section>
+        </div>
 
         {/* OCR & Comments Panel */}
-        <aside className="lg:col-span-4 border-t lg:border-t-0 lg:border-l border-border bg-bg p-4 flex flex-col gap-4">
+        <aside aria-label="OCR and comments panel" className="lg:col-span-4 border-t lg:border-t-0 lg:border-l border-border bg-bg p-4 flex flex-col gap-4">
           <SegmentedToggle
             variant="underline"
             value={sideTab}
@@ -177,7 +179,8 @@ export default function WebDocumentViewerPage({ params }: { params: Promise<{ id
             </div>
           )}
         </aside>
-      </div>
+      </main>
     </div>
+    </ProtectedDocumentGate>
   );
 }

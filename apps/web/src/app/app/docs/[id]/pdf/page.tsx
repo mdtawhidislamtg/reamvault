@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Download, Lock, Printer, ShieldCheck } from 'lucide-react';
 import { type Orientation, type PageSize } from '@docscanner/shared';
 import { AppShell } from '@/components/app/app-shell';
+import { markDocumentUnlockedInSession, ProtectedDocumentGate } from '@/components/app/protected-doc-gate';
 import { useDocScanner } from '@/components/app/store-provider';
 import { Badge, Button, Modal, PasswordField, Toast } from '@/components/ui';
 
@@ -52,6 +53,7 @@ export default function PdfPreviewPage({ params }: { params: Promise<{ id: strin
       setPwdError('Passwords do not match.');
       return;
     }
+    markDocumentUnlockedInSession(doc.id);
     store.updateDocument(doc.id, { is_password_protected: true, pdf_password: pwd1 });
     setPwdError(null);
     setPwdOpen(false);
@@ -97,6 +99,7 @@ export default function PdfPreviewPage({ params }: { params: Promise<{ id: strin
   };
 
   return (
+    <ProtectedDocumentGate doc={doc}>
     <AppShell title="PDF Preview & Properties" onBack={() => router.push(`/app/docs/${doc.id}`)}>
       <div className="space-y-5 max-w-4xl">
         {toastMsg && <Toast variant="success" message={toastMsg} onDismiss={() => setToastMsg(null)} />}
@@ -124,7 +127,12 @@ export default function PdfPreviewPage({ params }: { params: Promise<{ id: strin
         </div>
 
         <div className="grid gap-6 lg:grid-cols-3">
-          <div className="lg:col-span-2 rounded-lg border border-border bg-surface p-5 space-y-4 max-h-[540px] overflow-y-auto">
+          <div
+            tabIndex={0}
+            role="region"
+            aria-label="PDF page preview scroll area"
+            className="lg:col-span-2 rounded-lg border border-border bg-surface p-5 space-y-4 max-h-[540px] overflow-y-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+          >
             {pages.map((pg, idx) => (
               <div key={pg.id} className="mx-auto max-w-md rounded-sm border border-border bg-bg p-4 shadow-card space-y-2">
                 <img src={pg.image_data_url} alt={`PDF preview page ${idx + 1}`} className="w-full h-auto" />
@@ -219,5 +227,6 @@ export default function PdfPreviewPage({ params }: { params: Promise<{ id: strin
         </div>
       </Modal>
     </AppShell>
+    </ProtectedDocumentGate>
   );
 }

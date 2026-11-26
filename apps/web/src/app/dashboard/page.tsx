@@ -125,8 +125,9 @@ export default function WebDashboardPage() {
       </aside>
 
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="h-header border-b border-border px-4 sm:px-6 flex items-center justify-between gap-4">
-          <div className="flex-1 max-w-md">
+        <header className="min-h-header border-b border-border px-4 py-2 sm:px-6 flex flex-wrap items-center justify-between gap-2 sm:gap-4">
+          <h1 className="sr-only">DocScanner Web Cloud Dashboard</h1>
+          <div className="flex-1 min-w-[200px] max-w-md">
             <SearchInput
               placeholder="Search Web Library & OCR text..."
               value={query}
@@ -134,7 +135,7 @@ export default function WebDashboardPage() {
               onClear={() => setQuery('')}
             />
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Link href="/tools/merge-pdf">
               <Button size="sm" variant="secondary">Online PDF Tools</Button>
             </Link>
@@ -144,7 +145,7 @@ export default function WebDashboardPage() {
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 space-y-5 max-w-content">
+        <main className="flex-1 min-w-0 p-4 sm:p-6 space-y-5 max-w-content">
           {toastMsg && <Toast variant="success" message={toastMsg} onDismiss={() => setToastMsg(null)} />}
 
           {section === 'my_docs' && (
@@ -177,7 +178,7 @@ export default function WebDashboardPage() {
               description="Upload a file above or capture a scan on your mobile device to see it appear here."
             />
           ) : (
-            <div className="grid gap-3 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2 min-w-0">
               {docs.map((doc) => (
                 <DocumentCard
                   key={doc.id}

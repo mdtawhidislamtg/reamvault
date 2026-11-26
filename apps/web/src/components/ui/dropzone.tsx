@@ -41,16 +41,6 @@ export function Dropzone({
   return (
     <div className="flex flex-col gap-2">
       <div
-        role="button"
-        tabIndex={disabled ? -1 : 0}
-        aria-disabled={disabled || undefined}
-        onClick={triggerPick}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            triggerPick();
-          }
-        }}
         onDragOver={(e) => {
           e.preventDefault();
           if (!disabled) setDragging(true);
@@ -64,8 +54,7 @@ export function Dropzone({
           }
         }}
         className={cn(
-          'flex min-h-[180px] flex-col items-center justify-center gap-3 rounded-lg border-2 border-dashed p-6 text-center transition-colors cursor-pointer',
-          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring',
+          'flex min-h-[180px] flex-col items-center justify-center gap-3 rounded-lg border-2 border-dashed p-6 text-center transition-colors',
           disabled && 'opacity-50 pointer-events-none',
           error
             ? 'border-danger bg-danger-soft/60'
@@ -79,6 +68,7 @@ export function Dropzone({
           type="file"
           accept={accept}
           multiple={multiple}
+          aria-label="Choose files to upload"
           className="sr-only"
           onChange={(e) => {
             if (e.target.files && e.target.files.length > 0) {

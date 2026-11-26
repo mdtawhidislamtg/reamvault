@@ -104,11 +104,16 @@ export default function SearchAndTagsPage() {
                       tags={doc.tag_ids.map((tid) => snapshot.tags.find((t) => t.id === tid)?.name ?? '').filter(Boolean)}
                       onOpen={() => router.push(`/app/docs/${doc.id}`)}
                     />
-                    {ocrMatch && (
-                      <p className="px-3 text-xs text-accent-text bg-accent-soft rounded-sm py-1">
-                        OCR match: {ocrMatch.raw_text.slice(0, 140)}...
-                      </p>
-                    )}
+                    {ocrMatch && (() => {
+                      const idx = ocrMatch.raw_text.toLowerCase().indexOf(query.trim().toLowerCase());
+                      const start = idx > 45 ? idx - 45 : 0;
+                      const snippet = ocrMatch.raw_text.slice(start, start + 140).replace(/\s+/g, ' ');
+                      return (
+                        <p className="px-3 text-xs text-accent-text bg-accent-soft rounded-sm py-1">
+                          OCR match: {start > 0 ? '...' : ''}{snippet}...
+                        </p>
+                      );
+                    })()}
                   </div>
                 );
               })}

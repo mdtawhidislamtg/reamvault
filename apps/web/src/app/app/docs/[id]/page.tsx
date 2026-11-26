@@ -7,7 +7,6 @@ import {
   ArrowDown,
   ArrowUp,
   FileText,
-  Lock,
   MoreVertical,
   Plus,
   ScanText,
@@ -15,6 +14,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { AppShell } from '@/components/app/app-shell';
+import { ProtectedDocumentGate } from '@/components/app/protected-doc-gate';
 import { useDocScanner } from '@/components/app/store-provider';
 import {
   Badge,
@@ -24,7 +24,6 @@ import {
   IconButton,
   Input,
   Modal,
-  PasswordField,
   TagChip,
 } from '@/components/ui';
 
@@ -36,9 +35,6 @@ export default function DocumentDetailPage({ params }: { params: Promise<{ id: s
   const doc = store.getDocument(id);
   const pages = store.getPagesForDocument(id);
 
-  const [unlocked, setUnlocked] = useState(!doc?.is_password_protected);
-  const [pwdAttempt, setPwdAttempt] = useState('');
-  const [pwdError, setPwdError] = useState<string | null>(null);
   const [editingTitle, setEditingTitle] = useState(false);
   const [titleDraft, setTitleDraft] = useState(doc?.title ?? '');
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -58,40 +54,6 @@ export default function DocumentDetailPage({ params }: { params: Promise<{ id: s
     );
   }
 
-  if (!unlocked) {
-    return (
-      <AppShell title={doc.title} onBack={() => router.push('/app')}>
-        <div className="mx-auto max-w-sm rounded-lg border border-border bg-surface-elevated p-6 shadow-card space-y-4">
-          <div className="flex items-center gap-2 text-text">
-            <Lock className="h-5 w-5 text-accent-text" aria-hidden="true" />
-            <h2 className="text-base font-semibold">Protected Document</h2>
-          </div>
-          <p className="text-xs text-text-muted">Enter the document password to inspect pages (seed demo: demo-password).</p>
-          <PasswordField
-            label="Access Password"
-            value={pwdAttempt}
-            onChange={(e) => setPwdAttempt(e.target.value)}
-            error={pwdError ?? undefined}
-          />
-          <Button
-            variant="primary"
-            className="w-full"
-            onClick={() => {
-              if (pwdAttempt === (doc.pdf_password ?? 'demo-password')) {
-                setUnlocked(true);
-                setPwdError(null);
-              } else {
-                setPwdError('Incorrect document password.');
-              }
-            }}
-          >
-            Unlock Document
-          </Button>
-        </div>
-      </AppShell>
-    );
-  }
-
   const movePage = (idx: number, dir: -1 | 1) => {
     const target = idx + dir;
     if (target < 0 || target >= pages.length) return;
@@ -105,6 +67,7 @@ export default function DocumentDetailPage({ params }: { params: Promise<{ id: s
   };
 
   return (
+    <ProtectedDocumentGate doc={doc}>
     <AppShell
       title={doc.title}
       onBack={() => router.push('/app')}
@@ -266,5 +229,6 @@ export default function DocumentDetailPage({ params }: { params: Promise<{ id: s
         </div>
       </Modal>
     </AppShell>
+    </ProtectedDocumentGate>
   );
 }

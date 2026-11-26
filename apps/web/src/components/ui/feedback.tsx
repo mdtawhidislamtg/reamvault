@@ -124,7 +124,7 @@ export function EmptyState({
       <div className="flex h-12 w-12 items-center justify-center rounded-pill bg-accent-soft text-accent-text">
         {icon}
       </div>
-      <h3 className="mt-3 text-base font-semibold text-text">{title}</h3>
+      <h2 className="mt-3 text-base font-semibold text-text">{title}</h2>
       <p className="mt-1 max-w-sm text-sm text-text-muted">{description}</p>
       {actionLabel && onAction && (
         <div className="mt-4">

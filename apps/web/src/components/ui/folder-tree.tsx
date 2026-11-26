@@ -18,7 +18,7 @@ export function FolderBreadcrumb({
   onNavigate: (id: string) => void;
 }) {
   return (
-    <nav aria-label="Folder breadcrumb" className="flex items-center gap-1 text-sm overflow-x-auto py-1">
+    <nav aria-label="Folder breadcrumb" className="flex max-w-full min-w-0 items-center gap-1 text-sm overflow-x-auto py-1">
       {items.map((item, idx) => {
         const isCurrent = idx === items.length - 1;
         return (
@@ -70,7 +70,7 @@ export function FolderTreeNode({
     <div
       style={{ paddingLeft: `${depth * 16 + 8}px` }}
       className={cn(
-        'flex items-center gap-1.5 h-9 pr-2 rounded-sm text-sm transition-colors',
+        'flex items-center gap-1.5 h-9 pr-2 min-w-0 w-full overflow-hidden rounded-sm text-sm transition-colors',
         active ? 'bg-accent-soft text-accent-text font-semibold' : 'text-text hover:bg-surface-hover',
         dragOver && 'border border-dashed border-accent bg-accent-soft/60',
       )}

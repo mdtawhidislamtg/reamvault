@@ -4,6 +4,7 @@ import React, { Suspense, use, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Eraser, Highlighter, PenTool, Shield, StickyNote, Trash2, Type } from 'lucide-react';
 import { AppShell, ScreenSkeleton } from '@/components/app/app-shell';
+import { ProtectedDocumentGate } from '@/components/app/protected-doc-gate';
 import { useDocScanner } from '@/components/app/store-provider';
 import { Badge, Button, Input, SliderControl, Toast } from '@/components/ui';
 
@@ -13,6 +14,7 @@ function MarkupInner({ docId }: { docId: string }) {
   const router = useRouter();
   const params = useSearchParams();
   const { snapshot, store } = useDocScanner();
+  const doc = store.getDocument(docId);
   const pages = store.getPagesForDocument(docId);
   const pageId = params.get('pageId') ?? pages[0]?.id;
   const page = pages.find((p) => p.id === pageId);
@@ -78,6 +80,7 @@ function MarkupInner({ docId }: { docId: string }) {
   };
 
   return (
+    <ProtectedDocumentGate doc={doc}>
     <AppShell title="Markup, Text & Watermarks" onBack={() => router.push(`/app/docs/${docId}`)}>
       <div className="space-y-5 max-w-4xl">
         {toastMsg && <Toast variant="success" message={toastMsg} onDismiss={() => setToastMsg(null)} />}
@@ -175,6 +178,7 @@ function MarkupInner({ docId }: { docId: string }) {
         </div>
       </div>
     </AppShell>
+    </ProtectedDocumentGate>
   );
 }
 

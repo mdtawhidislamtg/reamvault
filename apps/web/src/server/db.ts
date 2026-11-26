@@ -424,6 +424,11 @@ export function seedDatabaseIfEmpty(db: DatabaseSync): void {
     'tag-contracts',
     ownerId,
   );
+
+  db.prepare(
+    `insert into share_links (id, document_id, user_id, token, access_role, password_hash, expires_at, is_revoked, download_allowed, view_count, created_at)
+     values (?, ?, ?, ?, 'view', null, '2026-12-31T23:59:59.000Z', 0, 1, 3, ?)`,
+  ).run('lnk-01', 'doc-contract-01', ownerId, 'northwind-msa-2026', now);
 }
 
 export function newId(prefix: string): string {

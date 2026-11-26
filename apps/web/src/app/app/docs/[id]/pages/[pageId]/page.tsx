@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { buildPreviewFilterCss } from '@docscanner/shared';
 import { AppShell } from '@/components/app/app-shell';
+import { ProtectedDocumentGate } from '@/components/app/protected-doc-gate';
 import { useDocScanner } from '@/components/app/store-provider';
 import {
   Badge,
@@ -55,6 +56,7 @@ export default function PageDetailView({ params }: { params: Promise<{ id: strin
   }
 
   return (
+    <ProtectedDocumentGate doc={doc}>
     <AppShell
       title={`Page ${String(pageIndex + 1).padStart(2, '0')} · ${doc.title}`}
       onBack={() => router.push(`/app/docs/${id}`)}
@@ -175,5 +177,6 @@ export default function PageDetailView({ params }: { params: Promise<{ id: strin
         />
       </div>
     </AppShell>
+    </ProtectedDocumentGate>
   );
 }

@@ -4,6 +4,7 @@ import React, { use, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Cloud, Copy, FileSpreadsheet, FileText, Image as ImageIcon, Link2, Mail, Printer } from 'lucide-react';
 import { AppShell } from '@/components/app/app-shell';
+import { ProtectedDocumentGate } from '@/components/app/protected-doc-gate';
 import { useDocScanner } from '@/components/app/store-provider';
 import { Badge, Button, Input, PasswordField, Toast } from '@/components/ui';
 
@@ -28,20 +29,52 @@ export default function ShareExportPage({ params }: { params: Promise<{ id: stri
     );
   }
 
-  const handleCreateLink = () => {
-    const link = store.createShareLink(doc.id, {
-      role: 'view',
-      password: linkPwd.trim() || undefined,
-      expiresAt: linkExpiry ? new Date(linkExpiry).toISOString() : null,
-      downloadAllowed: true,
-    });
-    const url = `${typeof window !== 'undefined' ? window.location.origin : ''}/s/${link.token}`;
+  const handleCreateLink = async () => {
+    const cleanPwd = linkPwd.trim() || undefined;
+    const expiresIso = linkExpiry ? new Date(linkExpiry).toISOString() : null;
+    let finalToken: string | null = null;
+    let savedToServer = false;
+
+    try {
+      const res = await fetch(`/api/documents/${doc.id}/share-links`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          access_role: 'view',
+          password: cleanPwd,
+          expires_at: expiresIso,
+          download_allowed: true,
+        }),
+      });
+      if (res.ok) {
+        const data = (await res.json()) as { share_link?: { token?: string } };
+        if (data.share_link?.token) {
+          finalToken = data.share_link.token;
+          savedToServer = true;
+        }
+      }
+    } catch {
+      // Offline / local-only fallback below
+    }
+
+    if (!finalToken) {
+      const localLink = store.createShareLink(doc.id, {
+        role: 'view',
+        password: cleanPwd,
+        expiresAt: expiresIso,
+        downloadAllowed: true,
+      });
+      finalToken = localLink.token;
+    }
+
+    const url = `${typeof window !== 'undefined' ? window.location.origin : ''}/s/${finalToken}`;
     setGeneratedUrl(url);
-    setToastMsg('Created share link.');
+    setToastMsg(savedToServer ? 'Created shareable cloud link.' : 'Created local preview link (sign in to share across browsers).');
   };
 
   return (
-    <AppShell title={`Share · ${doc.title}`} onBack={() => router.push(`/app/docs/${doc.id}`)}>
+    <ProtectedDocumentGate doc={doc}>
+      <AppShell title={`Share · ${doc.title}`} onBack={() => router.push(`/app/docs/${doc.id}`)}>
       <div className="space-y-6 max-w-3xl">
         {toastMsg && <Toast variant="success" message={toastMsg} onDismiss={() => setToastMsg(null)} />}
 
@@ -155,5 +188,6 @@ export default function ShareExportPage({ params }: { params: Promise<{ id: stri
         </section>
       </div>
     </AppShell>
+    </ProtectedDocumentGate>
   );
 }

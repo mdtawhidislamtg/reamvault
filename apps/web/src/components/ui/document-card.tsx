@@ -58,9 +58,9 @@ export function DocumentCard({
   return (
     <article
       className={cn(
-        'group relative rounded-md border bg-surface-elevated shadow-card transition-all duration-fast',
+        'group relative min-w-0 w-full max-w-full rounded-md border bg-surface-elevated shadow-card transition-all duration-fast',
         selected ? 'border-2 border-accent bg-accent-soft/40' : 'border-border hover:border-border-input',
-        isGrid ? 'flex flex-col p-3 gap-2.5 min-w-[168px]' : 'flex items-center gap-3 p-3 min-h-[72px]',
+        isGrid ? 'flex flex-col p-3 gap-2.5 min-w-[140px]' : 'flex items-center gap-3 p-3 min-h-[72px]',
       )}
     >
       {selectable && (
@@ -82,10 +82,11 @@ export function DocumentCard({
         <FileText className="h-5 w-5" aria-hidden="true" />
         {isLocked && (
           <span
-            aria-label="Password protected"
+            title="Password protected"
             className="absolute bottom-1 right-1 rounded-pill bg-surface-dark p-1 text-text-on-dark"
           >
             <Lock className="h-3 w-3" aria-hidden="true" />
+            <span className="sr-only">Password protected</span>
           </span>
         )}
       </div>

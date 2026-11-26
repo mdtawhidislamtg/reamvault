@@ -135,8 +135,8 @@ export default function DesignSystemPage() {
       {/* 3. Navigation & Viewer Toolbars */}
       <section className="space-y-4">
         <h2 className="text-lg font-semibold text-text">App Bars, Segmented Tabs & Viewer Toolbars</h2>
-        <div className="grid gap-6 lg:grid-cols-2">
-          <div className="overflow-hidden rounded-lg border border-border shadow-card">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 min-w-0">
+          <div className="min-w-0 overflow-hidden rounded-lg border border-border shadow-card">
             <TopAppBar
               title="Page 01"
               onBack={() => {}}
@@ -177,7 +177,7 @@ export default function DesignSystemPage() {
             />
           </div>
 
-          <div className="flex flex-col justify-between gap-4 rounded-lg border border-border bg-surface p-4">
+          <div className="min-w-0 flex flex-col justify-between gap-4 rounded-lg border border-border bg-surface p-4">
             <BottomActionToolbar
               variant="light-card"
               actions={[
@@ -200,8 +200,8 @@ export default function DesignSystemPage() {
       {/* 4. Document Cards, Folders & Tags */}
       <section className="space-y-4">
         <h2 className="text-lg font-semibold text-text">Documents, Folders & Tags</h2>
-        <div className="grid gap-6 lg:grid-cols-3">
-          <div className="space-y-2 rounded-lg border border-border bg-bg p-3">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 min-w-0">
+          <div className="min-w-0 space-y-2 rounded-lg border border-border bg-bg p-3">
             <FolderBreadcrumb
               items={[
                 { id: 'root', label: 'My Documents' },
@@ -226,7 +226,7 @@ export default function DesignSystemPage() {
             </div>
           </div>
 
-          <div className="lg:col-span-2 space-y-3">
+          <div className="min-w-0 lg:col-span-2 space-y-3">
             <DocumentCard
               title="Vendor Agreement (Signed)"
               updatedAt="Today, 10:15"
@@ -268,8 +268,8 @@ export default function DesignSystemPage() {
       {/* 5. Scanner Overlays, Filters & Dropzone */}
       <section className="space-y-4">
         <h2 className="text-lg font-semibold text-text">Scanner Cropper, Filters, Signatures & Upload Dropzone</h2>
-        <div className="grid gap-6 lg:grid-cols-2">
-          <div className="flex flex-col gap-4 rounded-lg border border-border bg-surface p-4">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 min-w-0">
+          <div className="min-w-0 flex flex-col gap-4 rounded-lg border border-border bg-surface p-4">
             <div className="flex flex-wrap items-start gap-6">
               <CameraQuadOverlay points={quad} onChange={setQuad} />
               <InteractiveTransformBox label="Primary Signature" onApplyAll={() => {}} onDelete={() => {}}>
@@ -291,7 +291,7 @@ export default function DesignSystemPage() {
             <SliderControl label="Contrast" value={contrastVal} onChange={setContrastVal} />
           </div>
 
-          <div className="space-y-4">
+          <div className="min-w-0 space-y-4">
             <Dropzone
               progress={68}
               activeFilename="Quarterly_Report.pdf"

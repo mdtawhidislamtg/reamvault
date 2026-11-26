@@ -94,8 +94,8 @@ export default function FilesLibraryPage() {
         </div>
       }
     >
-      <div className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="space-y-4 min-w-0">
+        <div className="flex flex-wrap items-center justify-between gap-3 min-w-0">
           <FolderBreadcrumb
             items={[
               { id: 'root', label: 'All Files' },
@@ -121,9 +121,9 @@ export default function FilesLibraryPage() {
         </div>
 
         {/* Folder List */}
-        <div className="grid gap-2 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 min-w-0">
           {folders.map((fld) => (
-            <div key={fld.id} className="rounded-md border border-border bg-surface p-1">
+            <div key={fld.id} className="min-w-0 rounded-md border border-border bg-surface p-1">
               <FolderTreeNode
                 label={fld.name}
                 active={activeFolderId === fld.id}

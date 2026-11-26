@@ -201,6 +201,8 @@ export default function CameraCapturePage() {
         }
       />
 
+      {/* Capture Settings + Live Viewfinder */}
+      <main className="relative flex-1 flex flex-col overflow-hidden">
       {/* Capture Settings Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 bg-surface-dark/80 px-4 py-2 text-xs text-text-on-dark-muted border-b border-surface-dark">
         <div className="flex flex-wrap items-center gap-3">
@@ -299,6 +301,7 @@ export default function CameraCapturePage() {
           </div>
         )}
       </div>
+      </main>
 
       {/* Mode Switcher Rail */}
       <div className="bg-surface-dark border-t border-surface-dark px-3 py-2 overflow-x-auto">

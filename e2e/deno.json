@@ -1,0 +1,7 @@
+{
+  "nodeModulesDir": "auto",
+  "imports": {
+    "@playwright/test": "npm:@playwright/test@1.65.1",
+    "@axe-core/playwright": "npm:@axe-core/playwright@4.14.1"
+  }
+}

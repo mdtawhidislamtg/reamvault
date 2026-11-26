@@ -4,6 +4,7 @@ import React, { Suspense, use, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Check, PenTool, Stamp, Upload } from 'lucide-react';
 import { AppShell, ScreenSkeleton } from '@/components/app/app-shell';
+import { ProtectedDocumentGate } from '@/components/app/protected-doc-gate';
 import { useDocScanner } from '@/components/app/store-provider';
 import { Badge, Button, Input, InteractiveTransformBox, Toast } from '@/components/ui';
 
@@ -11,6 +12,7 @@ function SignInner({ docId }: { docId: string }) {
   const router = useRouter();
   const params = useSearchParams();
   const { snapshot, store } = useDocScanner();
+  const doc = store.getDocument(docId);
   const pages = store.getPagesForDocument(docId);
   const pageId = params.get('pageId') ?? pages[0]?.id;
   const page = pages.find((p) => p.id === pageId);
@@ -74,6 +76,7 @@ function SignInner({ docId }: { docId: string }) {
   const activeTpl = snapshot.signatureTemplates.find((t) => t.id === selectedTplId);
 
   return (
+    <ProtectedDocumentGate doc={doc}>
     <AppShell title="E-Signature & Stamp Studio" onBack={() => router.push(`/app/docs/${docId}`)}>
       <div className="space-y-5 max-w-4xl">
         {toastMsg && <Toast variant="success" message={toastMsg} onDismiss={() => setToastMsg(null)} />}
@@ -166,6 +169,7 @@ function SignInner({ docId }: { docId: string }) {
         </div>
       </div>
     </AppShell>
+    </ProtectedDocumentGate>
   );
 }
 
