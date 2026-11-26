@@ -240,6 +240,44 @@ Status: fixed in 38ecabe
 
 ---
 
+### BUG-013: Web Online PDF Tool (`/tools/[slug]`) ignores opening password and output format when downloading results
+
+- Severity: S2
+- Flow / case: F14 / F14-H1
+- Screen: S30 (`/tools/[slug]`, e.g. `/tools/protect-pdf`, `/tools/pdf-to-ppt`)
+- Build: e9e9b24  Browser / device: Chromium (`1280x840`)
+
+Steps
+1. Open `/tools/protect-pdf`, click `Import from Cloud`, enter `vault-2026` in `Opening Password`, submit, and click `Download Result`.
+2. Inspect the downloaded `.pdf` bytes for `/Encrypt`, or open `/tools/pdf-to-ppt`, import, submit, click `Download Result`, and inspect for `PK` OpenXML header.
+
+Expected: `/tools/protect-pdf` downloads a Ghostscript-encrypted `%PDF-` containing `/Encrypt`; `/tools/pdf-to-ppt` downloads a valid OpenXML `.pptx` ZIP (`PK`).
+Actual: `WebOnlinePdfToolPage.handleDownloadResult` called client `buildCleanPdfBytes(...)` unconditionally, returning unencrypted `%PDF-` bytes for both `protect-pdf-output.pdf` and `pdf-to-ppt-output.pptx` (`expect(encText.includes('/Encrypt')).toBe(true)` -> `false` in `task-1056`).
+Evidence: Failing assertion `e2e/f14-f16-web-ai-output.spec.ts:25` in `task-1056`.
+Suspected cause: `apps/web/src/app/tools/[slug]/page.tsx:57-70` never posted to `/api/export-pdf` and `/api/export-pdf` only supported PDF output rather than delegating `docx`/`xlsx`/`pptx`/`zip`/`png`/`txt`/`md` to `runPythonWorker`.
+Status: fixed in 4d6decc
+
+---
+
+### BUG-014: `/app/pdf-tools` tags `pdf_watermark_remove` output as `.pdf` instead of `.png`
+
+- Severity: S3
+- Flow / case: F08 / F08-H1
+- Screen: S23 (`/app/pdf-tools`)
+- Build: e9e9b24  Browser / device: Chromium (`1280x840`)
+
+Steps
+1. Open `/app/pdf-tools`, choose `Remove Watermark from PDF (<=100p)`, and click `Run PDF Operation`.
+2. Inspect the completion toast and Conversion Results filename.
+
+Expected: Output filename extension matches backend `/api/jobs/convert` watermark-removal PNG worker (`DocScanner_pdf_watermark_remove_*.png`).
+Actual: Client catalog emitted `DocScanner_pdf_watermark_remove_2026-11-26.pdf`.
+Evidence: Failing assertion `e2e/f08-f10-pdf-library-trash.spec.ts:25` in `task-1056`.
+Suspected cause: `apps/web/src/app/app/pdf-tools/page.tsx:18` had `outExt: 'pdf'` in `PDF_JOB_CATALOG`.
+Status: fixed in 4d6decc
+
+---
+
 ## To Check (Manual / Requires External Environment & Hardware)
 
 - Real webcam/Android Camera2 optical edge-detection polygon & low-light flash behavior (headless browser has no camera stream).
