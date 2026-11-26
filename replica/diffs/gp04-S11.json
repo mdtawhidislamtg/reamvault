@@ -1,0 +1,49 @@
+{
+  "mode": "layout",
+  "original": {
+    "width": 333,
+    "height": 592
+  },
+  "clone": {
+    "width": 390,
+    "height": 844
+  },
+  "compared_at": {
+    "width": 333,
+    "height": 592
+  },
+  "height_delta_pct": 21.8,
+  "score": 25.8,
+  "verdict": "different",
+  "regions": [
+    {
+      "x": 0,
+      "y": 0,
+      "w": 324,
+      "h": 592,
+      "cells": 167,
+      "where": "middle centre"
+    },
+    {
+      "x": 0,
+      "y": 81,
+      "w": 162,
+      "h": 54,
+      "cells": 8,
+      "where": "top left"
+    },
+    {
+      "x": 27,
+      "y": 513,
+      "w": 27,
+      "h": 79,
+      "cells": 3,
+      "where": "bottom left"
+    }
+  ],
+  "files": {
+    "original": "replica/screens/gp-04.png",
+    "clone": "replica/clone-screens/S11.png"
+  },
+  "diff_image": "replica/diffs/gp04-S11.png"
+}

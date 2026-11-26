@@ -1,0 +1,41 @@
+{
+  "mode": "layout",
+  "original": {
+    "width": 333,
+    "height": 592
+  },
+  "clone": {
+    "width": 390,
+    "height": 844
+  },
+  "compared_at": {
+    "width": 333,
+    "height": 592
+  },
+  "height_delta_pct": 21.8,
+  "score": 21.8,
+  "verdict": "different",
+  "regions": [
+    {
+      "x": 0,
+      "y": 0,
+      "w": 324,
+      "h": 592,
+      "cells": 194,
+      "where": "middle centre"
+    },
+    {
+      "x": 27,
+      "y": 513,
+      "w": 27,
+      "h": 27,
+      "cells": 1,
+      "where": "bottom left"
+    }
+  ],
+  "files": {
+    "original": "replica/screens/gp-06.png",
+    "clone": "replica/clone-screens/S20.png"
+  },
+  "diff_image": "replica/diffs/gp06-S20.png"
+}

@@ -1,0 +1,73 @@
+{
+  "mode": "layout",
+  "original": {
+    "width": 333,
+    "height": 592
+  },
+  "clone": {
+    "width": 390,
+    "height": 844
+  },
+  "compared_at": {
+    "width": 333,
+    "height": 592
+  },
+  "height_delta_pct": 21.8,
+  "score": 27.8,
+  "verdict": "different",
+  "regions": [
+    {
+      "x": 0,
+      "y": 216,
+      "w": 324,
+      "h": 376,
+      "cells": 102,
+      "where": "bottom centre"
+    },
+    {
+      "x": 0,
+      "y": 0,
+      "w": 297,
+      "h": 270,
+      "cells": 49,
+      "where": "top centre"
+    },
+    {
+      "x": 54,
+      "y": 297,
+      "w": 27,
+      "h": 54,
+      "cells": 2,
+      "where": "middle left"
+    },
+    {
+      "x": 216,
+      "y": 189,
+      "w": 27,
+      "h": 27,
+      "cells": 1,
+      "where": "top right"
+    },
+    {
+      "x": 81,
+      "y": 351,
+      "w": 27,
+      "h": 27,
+      "cells": 1,
+      "where": "middle left"
+    },
+    {
+      "x": 81,
+      "y": 432,
+      "w": 27,
+      "h": 27,
+      "cells": 1,
+      "where": "bottom left"
+    }
+  ],
+  "files": {
+    "original": "replica/screens/gp-01.png",
+    "clone": "replica/clone-screens/S14.png"
+  },
+  "diff_image": "replica/diffs/gp01-S14.png"
+}
