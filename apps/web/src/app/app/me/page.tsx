@@ -1,9 +1,9 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { HardDrive, HelpCircle, Lock, LogOut, RefreshCw, Shield, Trash2, UserX } from 'lucide-react';
+import { HardDrive, HelpCircle, Lock, LogOut, Monitor, RefreshCw, Shield, Trash2, UserX } from 'lucide-react';
 import { FILTER_PRESETS, type FilterMode, type PageSize } from '@docscanner/shared';
 import { AppShell } from '@/components/app/app-shell';
 import { useDocScanner } from '@/components/app/store-provider';
@@ -20,6 +20,33 @@ export default function MeAndSettingsPage() {
   const [namingTemplate, setNamingTemplate] = useState(prefs.naming_template);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const [sessions, setSessions] = useState<Array<{ id: string; created_at: string; expires_at: string; is_current: boolean }>>([]);
+  const [sessionsAuthenticated, setSessionsAuthenticated] = useState(false);
+
+  const loadSessions = async () => {
+    try {
+      const check = (await fetch('/api/auth/session').then((r) => r.json())) as { authenticated?: boolean };
+      if (!check.authenticated) {
+        setSessionsAuthenticated(false);
+        setSessions([]);
+        return;
+      }
+      setSessionsAuthenticated(true);
+      const res = await fetch('/api/auth/sessions');
+      if (res.ok) {
+        const data = (await res.json()) as {
+          sessions?: Array<{ id: string; created_at: string; expires_at: string; is_current: boolean }>;
+        };
+        setSessions(data.sessions ?? []);
+      }
+    } catch {
+      // Offline or unavailable
+    }
+  };
+
+  useEffect(() => {
+    void loadSessions();
+  }, []);
 
   const handleSavePrefs = async () => {
     store.updatePreferences({ default_email_self: emailSelf, naming_template: namingTemplate });
@@ -31,8 +58,23 @@ export default function MeAndSettingsPage() {
     setToastMsg('Preferences saved.');
   };
 
+  const handleRevokeSession = async (sessionId: string) => {
+    const res = await fetch(`/api/auth/sessions?id=${encodeURIComponent(sessionId)}`, { method: 'DELETE' }).catch(() => null);
+    if (res?.ok) {
+      const data = (await res.json()) as { revoked_current?: boolean };
+      setSessions((prev) => prev.filter((s) => s.id !== sessionId));
+      if (data.revoked_current) {
+        setSessionsAuthenticated(false);
+        setSessions([]);
+      }
+      setToastMsg(data.revoked_current ? 'Current session signed out.' : 'Session revoked.');
+    }
+  };
+
   const handleLogoutAll = async () => {
     await fetch('/api/auth/logout-all', { method: 'POST' }).catch(() => null);
+    setSessions([]);
+    setSessionsAuthenticated(false);
     setToastMsg('Signed out from all active sessions.');
   };
 
@@ -179,6 +221,48 @@ export default function MeAndSettingsPage() {
             <Button size="sm" variant="danger" leftIcon={<UserX className="h-3.5 w-3.5" />} onClick={() => setDeleteConfirmOpen(true)}>
               Delete Account
             </Button>
+          </div>
+          <div className="pt-2 border-t border-border space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-xs font-semibold uppercase tracking-wide text-text-muted flex items-center gap-1.5">
+                <Monitor className="h-3.5 w-3.5" aria-hidden="true" />
+                Active Sessions
+              </h3>
+              {sessionsAuthenticated && (
+                <Button size="sm" variant="ghost" onClick={() => void loadSessions()}>
+                  Refresh
+                </Button>
+              )}
+            </div>
+            {!sessionsAuthenticated ? (
+              <p className="text-xs text-text-muted">
+                Sign in via <Link href="/app/auth" className="underline text-accent-text">Account</Link> to inspect and revoke active server sessions.
+              </p>
+            ) : sessions.length === 0 ? (
+              <p className="text-xs text-text-muted">No active sessions found.</p>
+            ) : (
+              <ul className="space-y-2">
+                {sessions.map((s) => (
+                  <li
+                    key={s.id}
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border bg-bg px-3 py-2 text-xs"
+                  >
+                    <div className="space-y-0.5">
+                      <div className="flex items-center gap-2">
+                        <span className="font-mono font-medium text-text">{s.id}</span>
+                        {s.is_current && <Badge tone="success">Current Device</Badge>}
+                      </div>
+                      <p className="text-text-muted">
+                        Started {new Date(s.created_at).toLocaleDateString()} · Expires {new Date(s.expires_at).toLocaleDateString()}
+                      </p>
+                    </div>
+                    <Button size="sm" variant="secondary" onClick={() => void handleRevokeSession(s.id)}>
+                      Revoke
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
           <p className="text-xs text-text-muted flex items-center gap-1.5 pt-1">
             <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />

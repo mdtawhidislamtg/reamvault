@@ -26,12 +26,20 @@ e2eTest('F15-H1 & F15-E1 AI utilities JSON/LaTeX/Tamper execution + offline warn
 
     await page.getByLabel('Target Document').selectOption('doc-receipt-02');
     await page.getByRole('button', { name: /Invoice & Receipt Structured JSON/i }).click();
-    await page.getByRole('button', { name: 'Run Selected Utility' }).click();
+    const [receiptRes] = await Promise.all([
+      page.waitForResponse((res) => res.url().includes('/api/ai') && res.request().method() === 'POST'),
+      page.getByRole('button', { name: 'Run Selected Utility' }).click(),
+    ]);
+    expect(receiptRes.status()).toBe(200);
     await expect(page.locator('pre')).toContainText('INV-2026-1189');
 
     await page.getByRole('button', { name: /Math Formula Extractor/i }).click();
     await page.getByRole('button', { name: 'Run Selected Utility' }).click();
     await expect(page.locator('pre')).toContainText('\\int_');
+
+    await page.getByRole('button', { name: /Test Paper Handwriting Eraser/i }).click();
+    await page.getByRole('button', { name: 'Run Selected Utility' }).click();
+    await expect(page.getByAltText('Processed AI utility output')).toBeVisible();
 
     await page.getByRole('button', { name: 'Simulate Offline' }).click();
     await expect(page.getByRole('alert').filter({ hasText: /You are offline/i })).toBeVisible();
@@ -62,6 +70,7 @@ e2eTest('F16-H1 & F16-N1 Web login (real /api/auth/login), invalid password erro
 
     await page.goto('/app/me');
     await scanAxe(page, '/app/me');
+    await expect(page.getByText('Current Device')).toBeVisible();
     await page.goto('/app/auth');
     await scanAxe(page, '/app/auth');
     await page.goto('/design');

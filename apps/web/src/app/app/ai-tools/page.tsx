@@ -17,6 +17,7 @@ import { type JobType } from '@docscanner/shared';
 import { AppShell } from '@/components/app/app-shell';
 import { useDocScanner } from '@/components/app/store-provider';
 import { Badge, Button, Input, Toast } from '@/components/ui';
+import { toRasterPngDataUrl } from '@/lib/raster';
 
 const AI_TOOLS: Array<{
   id: JobType | 'ask_ai' | 'solver_ai' | 'measure' | 'countcam' | 'scrollshot';
@@ -45,49 +46,72 @@ export default function AiToolsHubPage() {
   const [selectedDocId, setSelectedDocId] = useState(snapshot.documents[0]?.id ?? '');
   const [prompt, setPrompt] = useState('Summarize key payment terms and amounts in this document.');
   const [outputJson, setOutputJson] = useState<string | null>(null);
+  const [resultImageUrl, setResultImageUrl] = useState<string | null>(null);
+  const [running, setRunning] = useState(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
-  const handleRunTool = () => {
+  const handleRunTool = async () => {
+    if (running) return;
+    setRunning(true);
+    setResultImageUrl(null);
     const doc = store.getDocument(selectedDocId);
+    const pages = doc ? store.getPagesForDocument(doc.id) : [];
     const ocr = snapshot.ocrResults.find((o) => o.document_id === selectedDocId);
+    const needsImage = ['test_erase', 'photo_restore', 'tamper_check', 'ai_detect'].includes(selectedTool);
 
-    if (selectedTool === 'receipt_extract') {
-      const payload = ocr?.structured_data ?? {
-        document: doc?.title,
-        invoice_number: 'INV-2026-8841',
-        date: '2026-11-26',
-        total_amount: 260.4,
-        currency: 'USD',
+    try {
+      const image_base64 = needsImage && pages[0]?.image_data_url
+        ? await toRasterPngDataUrl(pages[0].image_data_url)
+        : undefined;
+
+      const res = await fetch('/api/ai', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          tool: selectedTool,
+          document_id: selectedDocId || undefined,
+          title: doc?.title,
+          text: ocr?.raw_text,
+          prompt,
+          image_base64,
+        }),
+      });
+      const data = (await res.json()) as {
+        text?: string;
+        image_data_url?: string;
+        result?: unknown;
+        error?: string;
       };
-      setOutputJson(JSON.stringify(payload, null, 2));
-      store.enqueueJob('receipt_extract', doc?.title ?? 'Receipt', 'receipt_fields.json', 'json', selectedDocId);
-    } else if (selectedTool === 'formula_extract') {
-      setOutputJson('\\int_{0}^{\\infty} e^{-x^2}\\,dx = \\frac{\\sqrt{\\pi}}{2}');
-      store.enqueueJob('formula_extract', doc?.title ?? 'Exam Sheet', 'formulas.tex', 'tex', selectedDocId);
-    } else if (selectedTool === 'tamper_check' || selectedTool === 'ai_detect') {
-      setOutputJson(
-        JSON.stringify(
-          {
-            assessment: 'low_risk',
-            confidence: 0.94,
-            note: 'Risk assessment only — not a forensic or legal conclusion.',
-          },
-          null,
-          2,
-        ),
-      );
-      store.enqueueJob(selectedTool, doc?.title ?? 'Image', 'authenticity_report.json', 'json', selectedDocId);
-    } else if (selectedTool === 'ask_ai' || selectedTool === 'solver_ai') {
-      setOutputJson(
-        `Grounded Answer (${doc?.title ?? 'Selected Doc'}):\nPrompt: "${prompt}"\n\nExtract summary: ${ocr?.raw_text.slice(0, 220) ?? 'Configure OPENAI_API_KEY / GEMINI_API_KEY in backend env to enable live BYOK LLM responses.'}`,
-      );
-    } else if (selectedTool === 'test_erase' || selectedTool === 'photo_restore') {
-      store.enqueueJob(selectedTool, doc?.title ?? 'Image', `${selectedTool}_cleaned.png`, 'png', selectedDocId);
-      setOutputJson(`Processed ${selectedTool} cleanly into a new non-destructive image output.`);
-    } else {
-      setOutputJson(`Interactive preview for "${selectedTool}". Note: exact CamScanner mobile UI for this tool was marked unknown in recon.`);
+
+      if (!res.ok) {
+        setOutputJson(data.error ?? `AI tool error (${res.status}).`);
+      } else {
+        if (typeof data.image_data_url === 'string') {
+          setResultImageUrl(data.image_data_url);
+        }
+        if (typeof data.text === 'string') {
+          setOutputJson(data.text);
+        } else {
+          setOutputJson(JSON.stringify(data.result ?? data, null, 2));
+        }
+
+        if (selectedTool === 'receipt_extract') {
+          store.enqueueJob('receipt_extract', doc?.title ?? 'Receipt', 'receipt_fields.json', 'json', selectedDocId);
+        } else if (selectedTool === 'formula_extract') {
+          store.enqueueJob('formula_extract', doc?.title ?? 'Exam Sheet', 'formulas.tex', 'tex', selectedDocId);
+        } else if (selectedTool === 'tamper_check' || selectedTool === 'ai_detect') {
+          store.enqueueJob(selectedTool, doc?.title ?? 'Image', 'authenticity_report.json', 'json', selectedDocId);
+        } else if (selectedTool === 'test_erase' || selectedTool === 'photo_restore') {
+          store.enqueueJob(selectedTool, doc?.title ?? 'Image', `${selectedTool}_cleaned.png`, 'png', selectedDocId);
+        }
+      }
+      setToastMsg(`Executed ${selectedTool}.`);
+    } catch {
+      setOutputJson('Offline or network unavailable while running AI utility.');
+      setToastMsg(`Could not reach /api/ai for ${selectedTool}.`);
+    } finally {
+      setRunning(false);
     }
-    setToastMsg(`Executed ${selectedTool}.`);
   };
 
   return (
@@ -141,9 +165,20 @@ export default function AiToolsHubPage() {
             <Input label="AI Prompt / Extraction Goal" value={prompt} onChange={(e) => setPrompt(e.target.value)} />
           </div>
 
-          <Button variant="primary" size="md" onClick={handleRunTool}>
-            Run Selected Utility
+          <Button variant="primary" size="md" disabled={running} onClick={handleRunTool}>
+            {running ? 'Running Utility...' : 'Run Selected Utility'}
           </Button>
+
+          {resultImageUrl && (
+            <div className="rounded-md border border-border bg-bg p-3">
+              <p className="text-xs font-semibold text-text mb-2">Processed Image Output</p>
+              <img
+                src={resultImageUrl}
+                alt="Processed AI utility output"
+                className="max-h-64 rounded border border-border object-contain"
+              />
+            </div>
+          )}
 
           {outputJson && (
             <pre className="whitespace-pre-wrap rounded-md border border-border bg-bg p-4 text-xs font-mono text-text">

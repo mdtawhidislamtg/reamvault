@@ -161,8 +161,27 @@ def main():
         assert st == 201 and off_job["job"]["status"] == "completed"
         st, org_job = a.req("POST", "/api/jobs/convert", {"job_type": "extract_pdf", "document_id": doc_id, "options": {"page_ops": [{"page_index": 0, "rotation_deg": 90}]}})
         assert st == 201 and org_job["job"]["status"] == "completed"
-        st, ocr_res = a.req("POST", "/api/ocr", {"fallback_text": "Verified OCR"})
-        assert st == 200 and ocr_res["text"] == "Verified OCR"
+        st, ppt_job = a.req("POST", "/api/jobs/convert", {"job_type": "pdf_to_ppt", "document_id": doc_id})
+        assert st == 201 and ppt_job["job"]["status"] == "completed"
+        st, ppt_bytes = a.req("GET", f"/api/storage/upload?key={ppt_job['job']['output_file_key']}")
+        assert st == 200 and isinstance(ppt_bytes, bytes) and ppt_bytes.startswith(b"PK")
+        st, wm_job = a.req("POST", "/api/jobs/convert", {"job_type": "pdf_watermark_remove", "document_id": doc_id})
+        assert st == 201 and wm_job["job"]["status"] == "completed"
+
+        st, ocr_langs = anon.req("GET", "/api/ocr")
+        assert st == 200 and ocr_langs["supported_ui_languages"] >= 41 and ocr_langs["installed_count"] >= 41
+        st, ocr_res = a.req("POST", "/api/ocr", {"fallback_text": "Verified OCR", "languages": ["es", "en"]})
+        assert st == 200 and ocr_res["text"] == "Verified OCR" and "spa" in ocr_res["lang"]
+
+        # 8c. Backend AI worker utilities & tenant isolation check on /api/ai
+        assert anon.req("POST", "/api/ai", {"tool": "receipt_extract", "document_id": doc_id, "text": "test"})[0] == 401
+        st, priv_doc = a.req("POST", "/api/documents", {"title": "Alice Unshared AI Target"})
+        assert st == 201
+        assert b.req("POST", "/api/ai", {"tool": "receipt_extract", "document_id": priv_doc["document"]["id"], "text": "test"})[0] == 403
+        st, ai_receipt = a.req("POST", "/api/ai", {"tool": "receipt_extract", "text": "Harbor Co\nInvoice No: INV-2026-1189\nTotal Paid: $260.40"})
+        assert st == 200 and ai_receipt["result"]["invoice_number"] == "INV-2026-1189"
+        st, ai_tamper = a.req("POST", "/api/ai", {"tool": "tamper_check", "title": "Contract Page"})
+        assert st == 200 and ai_tamper["result"]["assessment"] in ("low_risk", "moderate_risk", "elevated_risk")
 
         # 9. Webhook HMAC verification & idempotency
         wh_body = json.dumps({"event_id": "evt-900", "job_id": job1["job"]["id"], "status": "completed"})
@@ -176,7 +195,17 @@ def main():
         assert anon.req("POST", "/api/internal/cron")[0] == 401
         assert anon.req("POST", "/api/internal/cron", headers={"Authorization": "Bearer test-cron-secret"})[0] == 200
 
-        # 11. Sign out everywhere + real account deletion
+        # 11. Active session listing, per-session revocation, sign out everywhere + real account deletion
+        assert anon.req("GET", "/api/auth/sessions")[0] == 401
+        a2 = Client(base)
+        assert a2.req("POST", "/api/auth/login", {"email": "alice@test.local", "password": "Password123!"})[0] == 200
+        st, sess_data = a.req("GET", "/api/auth/sessions")
+        assert st == 200 and len(sess_data["sessions"]) >= 2
+        other_sess = next(s["id"] for s in sess_data["sessions"] if not s["is_current"])
+        assert a.req("DELETE", f"/api/auth/sessions?id={other_sess}")[0] == 200
+        assert a2.req("GET", "/api/me")[0] == 401
+        assert a.req("GET", "/api/me")[0] == 200
+
         assert a.req("POST", "/api/auth/logout-all")[0] == 200
         assert a.req("GET", "/api/me")[0] == 401
         assert a.req("POST", "/api/auth/login", {"email": "alice@test.local", "password": "Password123!"})[0] == 200

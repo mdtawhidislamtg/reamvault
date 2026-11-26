@@ -9,7 +9,13 @@ e2eTest('F05-H1, F05-E2 OCR recognition, translation, Word export & axe on Image
     await page.getByText(/Recognition Languages/i).click();
     await page.getByRole('button', { name: 'Spanish' }).click();
 
-    await page.getByRole('button', { name: 'Run OCR Recognition' }).click();
+    const [ocrRes] = await Promise.all([
+      page.waitForResponse((res) => res.url().includes('/api/ocr') && res.request().method() === 'POST'),
+      page.getByRole('button', { name: 'Run OCR Recognition' }).click(),
+    ]);
+    expect(ocrRes.status()).toBe(200);
+    const ocrPayload = (await ocrRes.json()) as { lang?: string };
+    expect(ocrPayload.lang ?? '').toContain('spa');
     await expect(page.getByRole('status')).toContainText(/OCR saved/i);
 
     await page.getByRole('button', { name: 'Translate' }).click();

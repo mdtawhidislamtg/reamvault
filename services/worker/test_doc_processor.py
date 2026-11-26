@@ -71,6 +71,53 @@ class TestDocProcessor(unittest.TestCase):
         org_pdf = dp.organize_pdf_pages_bytes(merged, [{"page_index": 1, "rotation_deg": 90}])
         self.assertTrue(org_pdf.startswith(b"%PDF-"))
 
+    def test_pptx_multilang_ocr_cv_and_ai_helpers(self):
+        pptx_bytes = dp.build_pptx_bytes("Q4 Board Deck", [["Revenue grew 18%", "Margin steady"], ["Risks & controls"]])
+        with zipfile.ZipFile(io.BytesIO(pptx_bytes)) as zf:
+            names = zf.namelist()
+            self.assertIn("ppt/presentation.xml", names)
+            self.assertIn("ppt/slides/slide1.xml", names)
+            self.assertIn("ppt/slides/slide2.xml", names)
+
+        img = self._sample_doc_image("FACTURA 2026")
+        spa_ocr = dp.run_ocr(img, lang="eng+spa")
+        self.assertIn("text", spa_ocr)
+
+        cv_img = dp.apply_cv_enhancements(
+            img,
+            remove_creases=True,
+            remove_bleed=True,
+            remove_fingers=True,
+            remove_moire=True,
+            curve_correct=True,
+        )
+        self.assertEqual(cv_img.size, img.size)
+
+        ink_img = Image.new("RGB", (60, 40), (255, 255, 255))
+        draw = ImageDraw.Draw(ink_img)
+        draw.line([(5, 10), (50, 10)], fill=(10, 40, 220), width=3)
+        draw.line([(5, 28), (50, 28)], fill=(12, 12, 12), width=3)
+        erased = dp.erase_handwriting_ink(ink_img)
+        self.assertEqual(erased.getpixel((20, 10)), (255, 255, 255))
+        self.assertNotEqual(erased.getpixel((20, 28)), (255, 255, 255))
+
+        wm_cleaned = dp.remove_faint_watermark(ink_img)
+        self.assertEqual(wm_cleaned.size, ink_img.size)
+
+        restored = dp.restore_old_photo(img)
+        self.assertEqual(restored.size, img.size)
+
+        receipt = dp.extract_receipt_fields(
+            "Harbor Office Supply Co.\nInvoice No: INV-2026-1189\nDate: 2026-11-24\nSubtotal: $240.00\nTax: $20.40\nTotal Paid: $260.40"
+        )
+        self.assertEqual(receipt["invoice_number"], "INV-2026-1189")
+        self.assertEqual(receipt["total"], 260.4)
+        self.assertEqual(receipt["currency"], "USD")
+
+        tamper = dp.assess_tamper_risk(img)
+        self.assertIn(tamper["assessment"], ("low_risk", "moderate_risk", "elevated_risk"))
+        self.assertIn("disclaimer", tamper)
+
 
 if __name__ == "__main__":
     unittest.main()

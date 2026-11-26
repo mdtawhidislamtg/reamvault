@@ -22,8 +22,10 @@ import zipfile
 from typing import Any
 from xml.sax.saxutils import escape
 
-from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageOps
+from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageOps
 import pytesseract
+
+import re
 
 try:
     from pyzbar.pyzbar import decode as qr_decode
@@ -85,6 +87,24 @@ def perspective_crop(
     return image.convert("RGB").transform((out_w, out_h), Image.Transform.PERSPECTIVE, coeffs, Image.Resampling.BICUBIC)
 
 
+def _flatten_background(img: Image.Image) -> Image.Image:
+    """Normalize uneven shadow/bleed illumination against local blurred paper estimation."""
+    gray = ImageOps.grayscale(img)
+    bg = gray.filter(ImageFilter.GaussianBlur(radius=max(8, min(img.size) // 24)))
+    bg_px = bg.load()
+    rgb_px = img.load()
+    for y in range(img.height):
+        for x in range(img.width):
+            denom = max(1, bg_px[x, y])
+            r, g, b = rgb_px[x, y]
+            rgb_px[x, y] = (
+                min(255, int(r * 245 / denom)),
+                min(255, int(g * 245 / denom)),
+                min(255, int(b * 245 / denom)),
+            )
+    return img
+
+
 def apply_scan_filter(
     image: Image.Image,
     mode: str = "magic_color",
@@ -114,19 +134,7 @@ def apply_scan_filter(
         eco = gray.point(lambda p: 255 if p > 160 else min(255, int(p * 1.15 + 48)))
         img = eco.convert("RGB")
     elif mode == "remove_shadow":
-        gray = ImageOps.grayscale(img)
-        bg = gray.filter(ImageFilter.GaussianBlur(radius=max(8, min(img.size) // 24)))
-        bg_px = bg.load()
-        rgb_px = img.load()
-        for y in range(img.height):
-            for x in range(img.width):
-                denom = max(1, bg_px[x, y])
-                r, g, b = rgb_px[x, y]
-                rgb_px[x, y] = (
-                    min(255, int(r * 245 / denom)),
-                    min(255, int(g * 245 / denom)),
-                    min(255, int(b * 245 / denom)),
-                )
+        img = _flatten_background(img)
     elif mode in ("enhance", "super"):
         img = ImageOps.autocontrast(img, cutoff=1)
         img = ImageEnhance.Sharpness(img).enhance(1.6 if mode == "super" else 1.3)
@@ -488,11 +496,216 @@ def build_xlsx_bytes(sheet_name: str, rows: list[list[str]]) -> bytes:
     return buf.getvalue()
 
 
+def build_pptx_bytes(title: str, slide_blocks: list[list[str]]) -> bytes:
+    """Generate a valid OpenXML .pptx presentation without proprietary libraries."""
+    blocks = slide_blocks or [[title, "Exported watermark-free by DocScanner Suite"]]
+    content_overrides = [
+        '<Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/>',
+    ]
+    pres_rels = []
+    sld_ids = []
+    slide_files: list[tuple[str, str]] = []
+
+    for idx, lines in enumerate(blocks, start=1):
+        r_id = f"rId{idx}"
+        content_overrides.append(
+            f'<Override PartName="/ppt/slides/slide{idx}.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>'
+        )
+        pres_rels.append(
+            f'<Relationship Id="{r_id}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide{idx}.xml"/>'
+        )
+        sld_ids.append(f'<p:sldId id="{255 + idx}" r:id="{r_id}"/>')
+        paras = "".join(
+            f'<a:p><a:r><a:rPr lang="en-US" sz="1800"/><a:t>{escape(line[:180])}</a:t></a:r></a:p>'
+            for line in lines
+        )
+        slide_xml = (
+            '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            '<p:sld xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" '
+            'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" '
+            'xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">'
+            '<p:cSld><p:spTree>'
+            '<p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>'
+            '<p:grpSpPr><a:xfrm/></p:grpSpPr>'
+            '<p:sp><p:nvSpPr><p:cNvPr id="2" name="Content"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>'
+            '<p:spPr><a:xfrm><a:off x="457200" y="457200"/><a:ext cx="8229600" cy="5943600"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>'
+            f'<p:txBody><a:bodyPr/><a:lstStyle/>{paras}</p:txBody></p:sp>'
+            '</p:spTree></p:cSld></p:sld>'
+        )
+        slide_files.append((f"ppt/slides/slide{idx}.xml", slide_xml))
+
+    content_types = (
+        '<?xml version="1.0" encoding="UTF-8"?>'
+        '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+        '<Default Extension="xml" ContentType="application/xml"/>'
+        f'{"".join(content_overrides)}</Types>'
+    )
+    rels = (
+        '<?xml version="1.0" encoding="UTF-8"?>'
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="ppt/presentation.xml"/>'
+        '</Relationships>'
+    )
+    presentation_xml = (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<p:presentation xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" '
+        'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" '
+        'xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">'
+        f'<p:sldIdLst>{"".join(sld_ids)}</p:sldIdLst>'
+        '<p:sldSz cx="9144000" cy="6858000" type="screen4x3"/><p:notesSz cx="6858000" cy="9144000"/></p:presentation>'
+    )
+    presentation_rels = (
+        '<?xml version="1.0" encoding="UTF-8"?>'
+        f'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">{"".join(pres_rels)}</Relationships>'
+    )
+
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr("[Content_Types].xml", content_types)
+        zf.writestr("_rels/.rels", rels)
+        zf.writestr("ppt/presentation.xml", presentation_xml)
+        zf.writestr("ppt/_rels/presentation.xml.rels", presentation_rels)
+        for path, body in slide_files:
+            zf.writestr(path, body)
+    return buf.getvalue()
+
+
+def apply_cv_enhancements(
+    image: Image.Image,
+    remove_creases: bool = False,
+    remove_bleed: bool = False,
+    remove_fingers: bool = False,
+    remove_moire: bool = False,
+    curve_correct: bool = False,
+) -> Image.Image:
+    """Apply non-destructive CV restoration passes (dewarp, bleed/crease flatten, border finger removal, descreening)."""
+    img = image.convert("RGB")
+    if curve_correct:
+        w, h = img.size
+        strips = 16
+        out = Image.new("RGB", (w, h), (255, 255, 255))
+        strip_w = max(1, w // strips)
+        for s in range(strips):
+            x0 = s * strip_w
+            x1 = w if s == strips - 1 else (s + 1) * strip_w
+            norm_x = ((x0 + x1) / 2.0) / max(1, w) - 0.5
+            dy = int(round((norm_x * norm_x) * 0.04 * h))
+            slice_im = img.crop((x0, 0, x1, h))
+            out.paste(slice_im, (x0, -dy))
+        img = out
+    if remove_creases or remove_bleed:
+        img = _flatten_background(img)
+        if remove_bleed:
+            gray = ImageOps.grayscale(img)
+            cleaned = gray.point(lambda p: 255 if p > 188 else p)
+            img = cleaned.convert("RGB")
+    if remove_fingers:
+        w, h = img.size
+        px = img.load()
+        margin_x = max(8, int(w * 0.16))
+        margin_y = max(8, int(h * 0.16))
+        for y in range(h):
+            in_edge_y = y < margin_y or y >= h - margin_y
+            for x in range(w):
+                if x < margin_x or x >= w - margin_x or in_edge_y:
+                    r, g, b = px[x, y]
+                    if r > 95 and g > 40 and b > 20 and r > g and r > b and (r - g) > 15:
+                        px[x, y] = (248, 249, 251)
+    if remove_moire:
+        img = img.filter(ImageFilter.GaussianBlur(radius=0.8)).filter(ImageFilter.UnsharpMask(radius=1.2, percent=135, threshold=3))
+    return img
+
+
+def erase_handwriting_ink(image: Image.Image) -> Image.Image:
+    """Erase blue/red/purple handwritten ink while keeping neutral dark printed text intact."""
+    img = image.convert("RGB")
+    px = img.load()
+    for y in range(img.height):
+        for x in range(img.width):
+            r, g, b = px[x, y]
+            chroma = max(r, g, b) - min(r, g, b)
+            # Clear saturated chromatic pen ink or pale pencil notes while retaining crisp black print
+            if chroma > 28 or min(r, g, b) > 175:
+                px[x, y] = (255, 255, 255)
+    return img
+
+
+def remove_faint_watermark(image: Image.Image) -> Image.Image:
+    """Suppress faint tinted/gray watermark overlays while preserving bold foreground ink."""
+    img = image.convert("RGB")
+    px = img.load()
+    for y in range(img.height):
+        for x in range(img.width):
+            r, g, b = px[x, y]
+            lum = (299 * r + 587 * g + 114 * b) // 1000
+            chroma = max(r, g, b) - min(r, g, b)
+            if lum > 150 or (chroma > 22 and lum > 110):
+                px[x, y] = (255, 255, 255)
+    return ImageEnhance.Sharpness(img).enhance(1.3)
+
+
+def restore_old_photo(image: Image.Image) -> Image.Image:
+    """Reduce scratches/dust and restore contrast & clarity on aged photographs."""
+    img = image.convert("RGB").filter(ImageFilter.MedianFilter(size=3))
+    img = ImageOps.autocontrast(img, cutoff=2)
+    img = ImageEnhance.Color(img).enhance(1.15)
+    return ImageEnhance.Sharpness(img).enhance(1.25)
+
+
+def extract_receipt_fields(raw_text: str) -> dict[str, Any]:
+    """Extract structured invoice/receipt metadata from recognized OCR text."""
+    lines = [l.strip() for l in raw_text.splitlines() if l.strip()]
+    vendor = next((l for l in lines if not re.search(r"invoice|receipt|total|date|tax|subtotal", l, re.I)), lines[0] if lines else None)
+    if vendor:
+        vendor = re.sub(r"^vendor\s*:\s*", "", vendor, flags=re.I)
+    inv_m = re.search(r"(?:invoice|inv|ref)[\s#:No.-]*([A-Z0-9-]{4,})", raw_text, re.I)
+    date_m = re.search(r"\b(20\d{2}[-/]\d{2}[-/]\d{2}|[A-Za-z]+\s+\d{1,2},\s+20\d{2})\b", raw_text)
+    sub_m = re.search(r"\bsubtotal\b[\s:$]*([\d,]+\.\d{2})", raw_text, re.I)
+    tax_m = re.search(r"\btax\b[^:\d]*[\s:$]*([\d,]+\.\d{2})", raw_text, re.I)
+    tot_m = re.search(r"\b(?:total\s*paid|grand\s*total|total)\b[\s:$]*([\d,]+\.\d{2})", raw_text, re.I)
+    return {
+        "vendor": vendor,
+        "invoice_number": inv_m.group(1) if inv_m else None,
+        "date": date_m.group(1) if date_m else None,
+        "subtotal": float(sub_m.group(1).replace(",", "")) if sub_m else None,
+        "tax": float(tax_m.group(1).replace(",", "")) if tax_m else None,
+        "total": float(tot_m.group(1).replace(",", "")) if tot_m else None,
+        "currency": "USD" if "$" in raw_text else "UNKNOWN",
+    }
+
+
+def assess_tamper_risk(image: Image.Image) -> dict[str, Any]:
+    """Compute Error Level Analysis (ELA) recompression residual signal to flag splice/tamper risk."""
+    rgb = image.convert("RGB")
+    buf = io.BytesIO()
+    rgb.save(buf, format="JPEG", quality=85)
+    buf.seek(0)
+    recomp = Image.open(buf).convert("RGB")
+    diff = ImageChops.difference(rgb, recomp)
+    vals = [sum(px) / 3.0 for px in diff.getdata()]
+    mean_diff = sum(vals) / max(1, len(vals))
+    max_diff = max(vals) if vals else 0.0
+    ratio = max_diff / max(0.5, mean_diff)
+    assessment = "elevated_risk" if ratio > 24.0 else "moderate_risk" if ratio > 12.0 else "low_risk"
+    return {
+        "assessment": assessment,
+        "ela_mean_diff": round(mean_diff, 3),
+        "ela_max_diff": round(max_diff, 3),
+        "anomaly_ratio": round(ratio, 2),
+        "disclaimer": "Error Level Analysis risk indicator only — not forensic or legal proof.",
+    }
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument(
         "command",
-        choices=["ocr", "docx", "xlsx", "compress_pdf", "encrypt_pdf", "merge_pdf", "slice_pdf", "pdf_to_jpg_zip", "pdf_to_long_image", "office_to_pdf", "organize_pdf"],
+        choices=[
+            "ocr", "docx", "xlsx", "pptx", "compress_pdf", "encrypt_pdf", "merge_pdf",
+            "slice_pdf", "pdf_to_jpg_zip", "pdf_to_long_image", "office_to_pdf", "organize_pdf",
+            "cv_enhance", "test_erase", "watermark_remove", "photo_restore", "tamper_check", "receipt_extract",
+        ],
     )
     args = ap.parse_args()
     payload = json.loads(sys.stdin.read())
@@ -501,6 +714,9 @@ def main() -> None:
         print(json.dumps({"base64": base64.b64encode(out).decode(), "size": len(out)}))
     elif args.command == "xlsx":
         out = build_xlsx_bytes(payload.get("sheet", "Sheet1"), payload.get("rows", []))
+        print(json.dumps({"base64": base64.b64encode(out).decode(), "size": len(out)}))
+    elif args.command == "pptx":
+        out = build_pptx_bytes(payload.get("title", "Presentation"), payload.get("slides", []))
         print(json.dumps({"base64": base64.b64encode(out).decode(), "size": len(out)}))
     elif args.command == "compress_pdf":
         out = compress_pdf_bytes(base64.b64decode(payload["pdf_base64"]), payload.get("preset", "balanced"))
@@ -527,6 +743,32 @@ def main() -> None:
     elif args.command == "organize_pdf":
         out = organize_pdf_pages_bytes(base64.b64decode(payload["pdf_base64"]), payload.get("page_ops", []))
         print(json.dumps({"base64": base64.b64encode(out).decode(), "size": len(out)}))
+    elif args.command in ("cv_enhance", "test_erase", "watermark_remove", "photo_restore", "tamper_check"):
+        im = Image.open(io.BytesIO(base64.b64decode(payload["image_base64"])))
+        if args.command == "tamper_check":
+            print(json.dumps(assess_tamper_risk(im)))
+        else:
+            if args.command == "cv_enhance":
+                res_im = apply_cv_enhancements(
+                    im,
+                    remove_creases=bool(payload.get("remove_creases")),
+                    remove_bleed=bool(payload.get("remove_bleed")),
+                    remove_fingers=bool(payload.get("remove_fingers")),
+                    remove_moire=bool(payload.get("remove_moire")),
+                    curve_correct=bool(payload.get("curve_correct")),
+                )
+            elif args.command == "test_erase":
+                res_im = erase_handwriting_ink(im)
+            elif args.command == "watermark_remove":
+                res_im = remove_faint_watermark(im)
+            else:
+                res_im = restore_old_photo(im)
+            b = io.BytesIO()
+            res_im.save(b, format="PNG")
+            out = b.getvalue()
+            print(json.dumps({"base64": base64.b64encode(out).decode(), "size": len(out)}))
+    elif args.command == "receipt_extract":
+        print(json.dumps({"fields": extract_receipt_fields(str(payload.get("text", "")))}))
 
 
 if __name__ == "__main__":

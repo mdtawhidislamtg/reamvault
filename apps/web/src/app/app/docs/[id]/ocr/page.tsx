@@ -3,19 +3,12 @@
 import React, { Suspense, use, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Copy, FileText, Languages, ScanText, SlidersHorizontal } from 'lucide-react';
+import { OCR_LANGUAGE_CATALOG, resolveTesseractLangSpec } from '@docscanner/shared';
 import { AppShell, ScreenSkeleton } from '@/components/app/app-shell';
 import { ProtectedDocumentGate } from '@/components/app/protected-doc-gate';
 import { useDocScanner } from '@/components/app/store-provider';
 import { Badge, BottomActionToolbar, Button, Input, SegmentedToggle, Toast } from '@/components/ui';
-
-const OCR_LANGUAGES = [
-  'English', 'Chinese (Simplified)', 'Chinese (Traditional)', 'Japanese', 'Korean',
-  'Spanish', 'French', 'German', 'Portuguese', 'Italian', 'Dutch', 'Russian',
-  'Arabic', 'Hindi', 'Indonesian', 'Vietnamese', 'Thai', 'Turkish', 'Polish',
-  'Ukrainian', 'Greek', 'Swedish', 'Finnish', 'Danish', 'Norwegian', 'Hungarian',
-  'Czech', 'Slovak', 'Slovenian', 'Catalan', 'Hebrew', 'Persian', 'Bengali',
-  'Tamil', 'Urdu', 'Filipino', 'Afrikaans', 'Nepali', 'Sanskrit', 'Serbian', 'Uzbek',
-];
+import { toRasterPngDataUrl } from '@/lib/raster';
 
 function OcrInner({ docId }: { docId: string }) {
   const router = useRouter();
@@ -52,16 +45,25 @@ function OcrInner({ docId }: { docId: string }) {
     if (!pageId) return;
     setLoading(true);
     try {
+      const activePage = pages.find((p) => p.id === pageId);
+      const imageBase64 = await toRasterPngDataUrl(activePage?.image_data_url);
+      const langSpec = resolveTesseractLangSpec(selectedLangs);
       const res = await fetch('/api/ocr', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ fallback_text: text, lang: 'eng' }),
+        body: JSON.stringify({
+          image_base64: imageBase64,
+          lang: langSpec,
+          languages: selectedLangs,
+          fallback_text: text,
+          engine,
+        }),
       });
-      const json = (await res.json()) as { text?: string };
-      const recognized = json.text ?? text;
+      const json = (await res.json()) as { text?: string; lang?: string };
+      const recognized = json.text || text;
       setText(recognized);
       store.saveOcrResult(pageId, docId, recognized, selectedLangs);
-      setToastMsg(`OCR saved (${engine === 'local_fast' ? 'Offline Local' : 'Cloud Precision'}).`);
+      setToastMsg(`OCR saved (${json.lang ?? langSpec} · ${engine === 'local_fast' ? 'Offline Local' : 'Cloud Precision'}).`);
     } finally {
       setLoading(false);
     }
@@ -158,7 +160,7 @@ function OcrInner({ docId }: { docId: string }) {
             Recognition Languages ({selectedLangs.length} selected: {selectedLangs.join(', ')})
           </summary>
           <div className="mt-3 flex flex-wrap gap-1.5">
-            {OCR_LANGUAGES.map((lang) => (
+            {OCR_LANGUAGE_CATALOG.map(({ label: lang }) => (
               <button
                 key={lang}
                 type="button"

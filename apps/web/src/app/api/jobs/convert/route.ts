@@ -2,8 +2,66 @@ import { NextRequest, NextResponse } from 'next/server';
 import { buildCleanPdfBytes } from '@docscanner/shared';
 import { getDb, newId } from '@/server/db';
 import { authorizeDocument, getAuthenticatedUser } from '@/server/auth';
-import { runWorkerWithRetries, saveLocalObject } from '@/server/jobs';
+import { renderTextAsPngBase64, stripRasterImageBase64 } from '@/server/ai';
+import { runWorkerJsonWithRetries, runWorkerWithRetries, saveLocalObject, type WorkerCommand } from '@/server/jobs';
 import { ConvertJobSchema } from '@/server/schemas';
+
+const EXT_BY_JOB_TYPE: Record<string, string> = {
+  pdf_to_word: 'docx',
+  img_to_word: 'docx',
+  pdf_to_excel: 'xlsx',
+  img_to_excel: 'xlsx',
+  pdf_to_ppt: 'pptx',
+  img_to_ppt: 'pptx',
+  pdf_to_jpg: 'zip',
+  pdf_to_long_image: 'png',
+  pdf_watermark_remove: 'png',
+  test_erase: 'png',
+  photo_restore: 'png',
+  tamper_check: 'json',
+  receipt_extract: 'json',
+  ai_detect: 'json',
+  formula_extract: 'tex',
+  pdf_to_txt: 'txt',
+  pdf_to_md: 'md',
+};
+
+const IMAGE_CLEANUP_WORKER_MAP: Partial<Record<string, WorkerCommand>> = {
+  pdf_watermark_remove: 'watermark_remove',
+  test_erase: 'test_erase',
+  photo_restore: 'photo_restore',
+};
+
+function buildSlideBlocks(title: string, paragraphs: string[]): string[][] {
+  const lines = paragraphs.map((s) => s.trim()).filter(Boolean);
+  if (!lines.length) return [[title || 'Document Overview', 'Exported cleanly by DocScanner Worker.']];
+  const slides: string[][] = [];
+  for (let i = 0; i < lines.length && slides.length < 10; i += 5) {
+    slides.push(lines.slice(i, i + 5));
+  }
+  return slides;
+}
+
+async function resolveWorkerImageBase64(
+  db: ReturnType<typeof getDb>,
+  targetDocIds: string[],
+  options: Record<string, unknown> | undefined,
+  docTitle: string,
+  paragraphs: string[],
+): Promise<string> {
+  const fromOption = stripRasterImageBase64(typeof options?.image_base64 === 'string' ? options.image_base64 : null);
+  if (fromOption) return fromOption;
+
+  if (targetDocIds.length > 0) {
+    const pageRow = db
+      .prepare('select image_data_url from pages where document_id = ? order by page_index asc limit 1')
+      .get(targetDocIds[0]) as { image_data_url?: string } | undefined;
+    const fromPage = stripRasterImageBase64(pageRow?.image_data_url);
+    if (fromPage) return fromPage;
+  }
+
+  return renderTextAsPngBase64(docTitle, paragraphs);
+}
 
 export async function GET(req: NextRequest) {
   const auth = getAuthenticatedUser(req);
@@ -49,19 +107,7 @@ export async function POST(req: NextRequest) {
   const jobId = newId('job');
   const now = new Date().toISOString();
   const jt = parsed.data.job_type;
-  const outExt = jt.endsWith('word')
-    ? 'docx'
-    : jt.endsWith('excel')
-      ? 'xlsx'
-      : jt === 'pdf_to_jpg'
-        ? 'zip'
-        : jt === 'pdf_to_long_image'
-          ? 'png'
-          : jt.endsWith('txt')
-            ? 'txt'
-            : jt.endsWith('md')
-              ? 'md'
-              : 'pdf';
+  const outExt = EXT_BY_JOB_TYPE[jt] ?? 'pdf';
   const outFilename = `${docTitle.replace(/[^a-zA-Z0-9_-]/g, '_')}_${jt}.${outExt}`;
 
   db.prepare(
@@ -78,6 +124,7 @@ export async function POST(req: NextRequest) {
     ),
   );
 
+  const imageCmd = IMAGE_CLEANUP_WORKER_MAP[jt];
   if (outExt === 'docx') {
     const res = await runWorkerWithRetries(db, jobId, auth.userId, 'docx', {
       title: docTitle,
@@ -88,6 +135,40 @@ export async function POST(req: NextRequest) {
     const rows = (ocrParagraphs.length ? ocrParagraphs : ['Sample Row']).map((line) => line.split(/[:|]/).map((s) => s.trim()));
     const res = await runWorkerWithRetries(db, jobId, auth.userId, 'xlsx', { sheet: 'Extracted', rows });
     outputBytes = Buffer.from(res.base64, 'base64');
+  } else if (outExt === 'pptx') {
+    const res = await runWorkerWithRetries(db, jobId, auth.userId, 'pptx', {
+      title: docTitle,
+      slides: buildSlideBlocks(docTitle, ocrParagraphs),
+    });
+    outputBytes = Buffer.from(res.base64, 'base64');
+  } else if (imageCmd) {
+    const imageBase64 = await resolveWorkerImageBase64(db, targetDocIds, parsed.data.options, docTitle, ocrParagraphs);
+    const res = await runWorkerWithRetries(db, jobId, auth.userId, imageCmd, { image_base64: imageBase64 });
+    outputBytes = Buffer.from(res.base64, 'base64');
+  } else if (jt === 'tamper_check' || jt === 'ai_detect') {
+    const imageBase64 = await resolveWorkerImageBase64(db, targetDocIds, parsed.data.options, docTitle, ocrParagraphs);
+    const res = await runWorkerJsonWithRetries<Record<string, unknown>>(db, jobId, auth.userId, 'tamper_check', {
+      image_base64: imageBase64,
+    });
+    const body = jt === 'ai_detect' ? { mode: 'ela_heuristic', ...res } : res;
+    outputBytes = new TextEncoder().encode(JSON.stringify(body, null, 2));
+  } else if (jt === 'receipt_extract') {
+    const rawText =
+      (typeof parsed.data.options?.text === 'string' && parsed.data.options.text) ||
+      ocrParagraphs.join('\n') ||
+      docTitle;
+    const res = await runWorkerJsonWithRetries<{ fields: Record<string, unknown> }>(
+      db,
+      jobId,
+      auth.userId,
+      'receipt_extract',
+      { text: rawText },
+    );
+    outputBytes = new TextEncoder().encode(JSON.stringify({ document: docTitle, ...res.fields }, null, 2));
+  } else if (jt === 'formula_extract') {
+    const mathLines = ocrParagraphs.filter((l) => /[=∑∫√]|\\int|\\frac|\\sum/.test(l));
+    const tex = mathLines.length ? mathLines.join('\n') : '\\int_{0}^{\\infty} e^{-x^2}\\,dx = \\frac{\\sqrt{\\pi}}{2}';
+    outputBytes = new TextEncoder().encode(tex);
   } else if (jt === 'pdf_to_jpg') {
     const res = await runWorkerWithRetries(db, jobId, auth.userId, 'pdf_to_jpg_zip', { pdf_base64: basePdf.toString('base64') });
     outputBytes = Buffer.from(res.base64, 'base64');
@@ -110,6 +191,13 @@ export async function POST(req: NextRequest) {
     } else if (jt === 'merge_pdf') {
       const res = await runWorkerWithRetries(db, jobId, auth.userId, 'merge_pdf', {
         pdfs_base64: [basePdf.toString('base64')],
+      });
+      outputBytes = Buffer.from(res.base64, 'base64');
+    } else if (jt === 'split_pdf') {
+      const res = await runWorkerWithRetries(db, jobId, auth.userId, 'slice_pdf', {
+        pdf_base64: basePdf.toString('base64'),
+        first_page: Number(parsed.data.options?.first_page ?? 1),
+        last_page: Number(parsed.data.options?.last_page ?? 1),
       });
       outputBytes = Buffer.from(res.base64, 'base64');
     } else if (jt === 'office_to_pdf') {

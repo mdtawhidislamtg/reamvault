@@ -43,6 +43,7 @@ export function deleteUserUploadedFiles(db: DatabaseSync, userId: string): void 
 export type WorkerCommand =
   | 'docx'
   | 'xlsx'
+  | 'pptx'
   | 'compress_pdf'
   | 'encrypt_pdf'
   | 'merge_pdf'
@@ -50,12 +51,18 @@ export type WorkerCommand =
   | 'pdf_to_jpg_zip'
   | 'pdf_to_long_image'
   | 'office_to_pdf'
-  | 'organize_pdf';
+  | 'organize_pdf'
+  | 'cv_enhance'
+  | 'test_erase'
+  | 'watermark_remove'
+  | 'photo_restore'
+  | 'tamper_check'
+  | 'receipt_extract';
 
-export function runPythonWorker(
+export function runPythonWorkerJson<T = { base64: string; size: number }>(
   command: WorkerCommand,
   payload: Record<string, unknown>,
-): Promise<{ base64: string; size: number }> {
+): Promise<T> {
   return new Promise((resolve, reject) => {
     const scriptPath = '/root/doc-scanner-replica/services/worker/doc_processor.py';
     const child = spawn('python3', [scriptPath, command]);
@@ -90,19 +97,26 @@ export function runPythonWorker(
   });
 }
 
-export async function runWorkerWithRetries(
+export function runPythonWorker(
+  command: WorkerCommand,
+  payload: Record<string, unknown>,
+): Promise<{ base64: string; size: number }> {
+  return runPythonWorkerJson<{ base64: string; size: number }>(command, payload);
+}
+
+export async function runWorkerJsonWithRetries<T = { base64: string; size: number }>(
   db: DatabaseSync,
   jobId: string,
   userId: string,
   command: WorkerCommand,
   payload: Record<string, unknown>,
   maxAttempts = 3,
-): Promise<{ base64: string; size: number }> {
+): Promise<T> {
   let lastErr: unknown;
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     try {
       db.prepare(`update conversion_jobs set status = 'running', attempts = ? where id = ?`).run(attempt, jobId);
-      return await runPythonWorker(command, payload);
+      return await runPythonWorkerJson<T>(command, payload);
     } catch (err) {
       lastErr = err;
     }
@@ -119,6 +133,17 @@ export async function runWorkerWithRetries(
     now,
   );
   throw new Error(msg);
+}
+
+export function runWorkerWithRetries(
+  db: DatabaseSync,
+  jobId: string,
+  userId: string,
+  command: WorkerCommand,
+  payload: Record<string, unknown>,
+  maxAttempts = 3,
+): Promise<{ base64: string; size: number }> {
+  return runWorkerJsonWithRetries<{ base64: string; size: number }>(db, jobId, userId, command, payload, maxAttempts);
 }
 
 export function runMaintenanceCron(db: DatabaseSync): { expiredLinks: number; deletedTokens: number; deletedSessions: number; purgedEphemeralFiles: number } {
