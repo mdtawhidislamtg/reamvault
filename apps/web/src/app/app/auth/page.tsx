@@ -1,0 +1,67 @@
+'use client';
+
+import React, { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { CloudOff, ShieldCheck } from 'lucide-react';
+import { Badge, Button, Input, PasswordField, Toast } from '@/components/ui';
+import { useDocScanner } from '@/components/app/store-provider';
+
+/** S02: Mobile Auth & Local-Only Onboarding (never blocks offline local scanning). */
+export default function MobileAuthPage() {
+  const router = useRouter();
+  const { snapshot, store, setOffline } = useDocScanner();
+  const [email, setEmail] = useState(snapshot.user.email);
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState<string | null>(null);
+
+  const handleSignIn = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email.includes('@') || password.length < 4) {
+      setError('Enter a valid email and at least 4 password characters.');
+      return;
+    }
+    store.updatePreferences({ default_email_self: email });
+    setOffline(false);
+    router.push('/app');
+  };
+
+  return (
+    <main className="min-h-screen bg-bg flex items-center justify-center p-4">
+      <div className="w-full max-w-sm space-y-5 rounded-lg border border-border bg-surface-elevated p-6 shadow-card">
+        <Badge tone="success">Zero Paywalls · Local-First Ready</Badge>
+        <div className="space-y-1">
+          <h1 className="text-xl font-bold text-text flex items-center gap-2">
+            <ShieldCheck className="h-5 w-5 text-accent-text" aria-hidden="true" />
+            DocScanner Mobile
+          </h1>
+          <p className="text-sm text-text-muted">
+            Sign in to sync with your own backend, or scan completely offline on this device.
+          </p>
+        </div>
+
+        {error && <Toast variant="error" message={error} onDismiss={() => setError(null)} />}
+
+        <form onSubmit={handleSignIn} className="space-y-3">
+          <Input label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+          <PasswordField label="Password" value={password} onChange={(e) => setPassword(e.target.value)} />
+          <Button type="submit" variant="primary" size="lg" className="w-full">
+            Sign In & Enable Cloud Sync
+          </Button>
+        </form>
+
+        <Button
+          variant="secondary"
+          size="md"
+          className="w-full"
+          leftIcon={<CloudOff className="h-4 w-4" />}
+          onClick={() => {
+            setOffline(true);
+            router.push('/app');
+          }}
+        >
+          Continue Offline / Local Only
+        </Button>
+      </div>
+    </main>
+  );
+}

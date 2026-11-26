@@ -1,0 +1,11 @@
+CamScanner.apk
+node_modules/
+.next/
+.expo/
+dist/
+build/
+__pycache__/
+*.pyc
+.env
+.env.local
+*.log

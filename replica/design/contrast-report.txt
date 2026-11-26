@@ -1,0 +1,34 @@
+  AAA   17.96:1  text                     on bg                   
+  AAA   16.76:1  text                     on surface              
+  AAA   17.96:1  text                     on surface-elevated     
+  AAA   15.57:1  text                     on surface-hover        
+  AA     6.57:1  text-muted               on bg                   
+  AA     6.13:1  text-muted               on surface              
+  AA     5.70:1  text-muted               on surface-hover        
+  AAA   13.98:1  text-on-dark             on surface-dark         
+  AAA   18.23:1  text-on-dark             on camera-bg            
+  AAA    9.85:1  text-on-dark-muted       on surface-dark         
+  AAA   12.85:1  text-on-dark-muted       on camera-bg            
+  AA     5.52:1  on-accent                on accent               
+  AAA    7.56:1  on-accent                on accent-hover         
+  AA     5.62:1  on-accent                on danger               
+  AAA    7.13:1  on-accent                on success              
+  AA     5.52:1  accent                   on bg                   
+  AA     5.15:1  accent                   on surface              
+  AAA    7.80:1  accent-text              on accent-soft          
+  AAA    8.72:1  accent-text              on bg                   
+  AA     5.62:1  danger                   on bg                   
+  AA     5.24:1  danger                   on surface              
+  AA     5.14:1  danger                   on danger-soft          
+  AAA    7.13:1  success                  on bg                   
+  AA     6.65:1  success                  on surface              
+  AA     6.81:1  success                  on success-soft         
+  AAA    7.31:1  warning                  on bg                   
+  AA     6.82:1  warning                  on surface              
+  AA     6.88:1  warning                  on warning-soft         
+  PASS   4.11:1  border-input             on bg                   ui
+  PASS   3.84:1  border-input             on surface              ui
+  PASS   5.52:1  focus-ring               on bg                   ui
+  PASS   5.15:1  focus-ring               on surface              ui
+
+  32 pairs, 0 failing AA

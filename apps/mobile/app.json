@@ -1,0 +1,24 @@
+{
+  "expo": {
+    "name": "DocScanner Suite",
+    "slug": "docscanner-suite",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "android": {
+      "package": "local.docscanner.suite",
+      "permissions": [
+        "CAMERA",
+        "READ_MEDIA_IMAGES",
+        "USE_BIOMETRIC",
+        "USE_FINGERPRINT",
+        "INTERNET",
+        "ACCESS_NETWORK_STATE"
+      ]
+    },
+    "plugins": [
+      "expo-camera",
+      "expo-local-authentication",
+      "expo-sqlite"
+    ]
+  }
+}

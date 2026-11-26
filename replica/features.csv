@@ -1,0 +1,129 @@
+feature,area,priority,original,clone,notes
+Email/password and OAuth account sign-up and sign-in,auth & security,must,yes,yes,Own backend auth; also support local-first offline mode without forced login
+Local-first usage without mandatory account creation,auth & security,must,unknown,yes,Unverified whether modern CamScanner allows full offline use without sign-in prompt; clone supports offline local mode first
+"App Lock with PIN, pattern, or device biometrics (fingerprint/face)",auth & security,should,yes,yes,Verified in Google Play/help docs; protects app launch
+Private folder / confidential document access passcode,auth & security,should,yes,yes,Lock sensitive folders or files locally
+PDF open-password encryption (protect PDF with password),auth & security,must,yes,partial,Verified on gp-08.png and /protect-pdf; free in clone (Premium in original) | UI/store flow built; server/native worker integration queued for /replica-backend
+Password-protect and set expiration date on shared document links,auth & security,should,yes,yes,Verified on Google Play listing and FAQ; free in clone (Premium in original)
+TLS transport encryption and encrypted local/cloud storage,auth & security,must,yes,partial,256-bit SSL/TLS in transit and encrypted storage at rest | UI/store flow built; server/native worker integration queued for /replica-backend
+Active devices and session security management,auth & security,could,unknown,partial,Mentioned in Android Account & Security overview; exact session UI details unverified from public docs | UI/store flow built; server/native worker integration queued for /replica-backend
+Single-page camera scan mode with live viewfinder,capture & scan modes,must,yes,yes,Core capture mode
+Batch / multi-page continuous scan mode,capture & scan modes,must,yes,yes,Consecutive shooting into single multi-page document
+Automatic edge detection and smart border cropping,capture & scan modes,must,yes,yes,Live boundary overlay + post-capture auto-crop
+Manual 4-corner and edge crop adjustment with perspective correction,capture & scan modes,must,yes,yes,Verified in FAQ and gp-01/gp-03
+Toggle auto-crop and auto-capture on/off in capture menu,capture & scan modes,should,yes,yes,Capture screen 3-dot overflow menu; exact stability heuristic timer unknown
+"Camera flash toggle, focus tap, and grid overlay",capture & scan modes,must,yes,yes,Flash toggle observed on gp-04.png
+HD capture resolution selector on capture screen,capture & scan modes,must,yes,yes,HD toggle observed on gp-04.png and FAQ; unrestricted max resolution in clone
+Image orientation control (Auto / Portrait / Landscape),capture & scan modes,should,yes,yes,Verified in FAQ capture 3-dot menu
+Pre-capture default filter selector (star icon),capture & scan modes,should,yes,yes,Verified in FAQ; select default enhancement filter before shooting
+Import single or multiple images from device gallery,capture & scan modes,must,yes,yes,Album picker from camera screen or Home/Files
+Import PDF and Office files into document library,capture & scan modes,must,yes,yes,FAQ notes 30-100 MB recommendation for PDF-to-Word; imported electronic PDFs marked distinctly
+ID Card & Passport mode (2-sided template layout onto single A4 page),capture & scan modes,must,yes,yes,"Verified in gp-04.png and FAQ; templates for ID card, Passport, Driver License, Bank Card; free in clone (Premium in original)"
+Extract original unformatted ID photo from saved ID composite,capture & scan modes,could,yes,yes,Verified in FAQ: long-press saved ID image -> Extract ID
+ID Photo maker (standard ID photo capture & resize),capture & scan modes,could,yes,partial,Verified in search/camscanner.com features; exact preset country dimensions list unknown | UI/store flow built; server/native worker integration queued for /replica-backend
+Book scan mode (dual A/B split zones and spine curve flattening),capture & scan modes,should,yes,yes,Verified in FAQ; unlimited pages/day in clone (Basic limited to 10/day in original)
+Auto page-turn hands-free capture in Book/Batch mode,capture & scan modes,could,yes,partial,Verified in 2025-2026 release notes; exact detection interval unknown | UI/store flow built; server/native worker integration queued for /replica-backend
+PPT / Slide and Whiteboard capture mode (glare reduction + angle warp),capture & scan modes,should,yes,yes,Verified in camscanner.com nav and FAQ
+Test Paper / Question Set capture mode,capture & scan modes,should,yes,yes,Verified on camscanner.com; pairs with handwriting eraser
+Scan to Word direct capture mode,capture & scan modes,should,yes,yes,Verified in FAQ; free in clone (Premium in original)
+Scan to Excel direct table capture mode,capture & scan modes,should,yes,yes,Verified in FAQ; supports black-bordered tables; free in clone (Premium in original)
+Direct Extract Text (OCR) capture mode,capture & scan modes,should,yes,yes,Verified in FAQ; capture or import directly to OCR text
+Timestamp & Watermark camera mode (date/time/location/tag overlay),capture & scan modes,could,yes,yes,Verified in 2025-2026 news/camscanner.com
+Built-in QR code scanner/reader mode,capture & scan modes,could,yes,yes,Verified in app features
+Mega Scan mode for large multi-page/heavy-duty archive capture,capture & scan modes,could,unknown,partial,Listed on camscanner.com AI marketing copy; exact UI difference vs Batch/Book mode unverified | UI/store flow built; server/native worker integration queued for /replica-backend
+Scrollshot full-page scrolling screenshot capture,capture & scan modes,could,unknown,partial,Listed on camscanner.com App-Only tools; exact Android screen capture flow unverified | UI/store flow built; server/native worker integration queued for /replica-backend
+Measure distances/dimensions via device camera,capture & scan modes,could,unknown,partial,Listed on camscanner.com App-Only tools; exact AR/reference calibration UX unverified | UI/store flow built; server/native worker integration queued for /replica-backend
+CountCam AI object counting via camera,capture & scan modes,could,unknown,partial,Listed on camscanner.com App-Only tools; exact supported object templates/UI unverified | UI/store flow built; server/native worker integration queued for /replica-backend
+Greeting Card specialized capture/template mode,capture & scan modes,could,unknown,partial,Referenced in web search snippets; exact template gallery unverified | UI/store flow built; server/native worker integration queued for /replica-backend
+Original filter (unprocessed crop),image enhancement & filters,must,yes,yes,Preserves raw photo colors
+Lighten filter (brightens underexposed scans),image enhancement & filters,must,yes,yes,Verified in filter list
+Magic Color filter (white background cleanup + color text boost),image enhancement & filters,must,yes,yes,Signature default scan filter
+Grayscale filter (smooth monochrome tones),image enhancement & filters,must,yes,yes,Verified in filter list
+Black & White (B&W) high-contrast binarization filter,image enhancement & filters,must,yes,yes,Ideal for crisp text & smaller file sizes
+Eco / Ink Saver filter,image enhancement & filters,should,yes,yes,Verified in FAQ size-reduction answer
+Remove Shadow filter,image enhancement & filters,must,yes,yes,Verified in FAQ and agent-docs
+Enhance & Sharpen / Super filter (clarity and upscaling),image enhancement & filters,should,yes,yes,Verified in FAQ and agent-docs
+"Fine-tune brightness, contrast, and detail sliders on active filter",image enhancement & filters,must,yes,yes,Tap active filter to reveal parameter sliders
+Rotate page 90 degrees left/right and fine straighten,image enhancement & filters,must,yes,yes,Verified in gp-03.png and FAQ
+Automatic curve correction for non-flat paper,image enhancement & filters,should,yes,partial,Verified in FAQ (Single Shot & Book mode) | UI/store flow built; server/native worker integration queued for /replica-backend
+"Batch process images (bulk crop, bulk rotate, apply filter to all/selected pages)",image enhancement & filters,must,yes,yes,Verified in FAQ
+Remove creases and stains enhancement,image enhancement & filters,should,yes,partial,Verified on camscanner.com homepage diagram | UI/store flow built; server/native worker integration queued for /replica-backend
+Remove paper bleed-through / show-through,image enhancement & filters,should,yes,partial,Verified on camscanner.com homepage diagram | UI/store flow built; server/native worker integration queued for /replica-backend
+Remove finger occlusion and restore covered corners,image enhancement & filters,should,yes,partial,Verified on camscanner.com homepage and agent-docs | UI/store flow built; server/native worker integration queued for /replica-backend
+Remove screen moire and printed dot-pattern artifacts,image enhancement & filters,should,yes,partial,Verified on camscanner.com and agent-docs | UI/store flow built; server/native worker integration queued for /replica-backend
+"Old photo restoration (repair scratches, fading, faces)",image enhancement & filters,could,yes,partial,"Verified in FAQ and agent-docs; unlimited in clone (10/day basic, 1000/mo premium in original) | UI/store flow built; server/native worker integration queued for /replica-backend"
+Retake or replace an existing page in a saved document,image enhancement & filters,should,yes,yes,Verified in FAQ: Edit > Page Management > Retake This Page
+Offline fast local OCR text extraction,ocr & ai tools,must,yes,partial,Verified in FAQ: on-device OCR without internet | UI/store flow built; server/native worker integration queued for /replica-backend
+High-accuracy OCR across 40+ languages with language selector,ocr & ai tools,must,yes,partial,41 languages listed on camscanner.com/faq; unlimited runs in clone | UI/store flow built; server/native worker integration queued for /replica-backend
+"Interactive OCR text selection, editing, and copy overlay",ocr & ai tools,must,yes,yes,Verified in gp-05.png and gp-07.png (Image | Text / Word toggle and range handles)
+Identification range selector for partial-page OCR,ocr & ai tools,should,yes,yes,Verified in gp-05.png bottom bar
+Full-text OCR indexing for searching across all documents,ocr & ai tools,must,yes,yes,Verified in Google Play listing and agent-docs
+Translate recognized text or layout-preserving image translation,ocr & ai tools,should,yes,partial,"Verified in gp-05.png, FAQ, and agent-docs; free in clone | UI/store flow built; server/native worker integration queued for /replica-backend"
+Mathematical formula extraction to stitched image or LaTeX,ocr & ai tools,could,yes,partial,Verified in 2025 release notes and agent-docs | UI/store flow built; server/native worker integration queued for /replica-backend
+Structured invoice and receipt field extraction (JSON / expense fields),ocr & ai tools,should,yes,partial,"Verified in agent-docs: amount, date, tax number, buyer, seller, invoice number | UI/store flow built; server/native worker integration queued for /replica-backend"
+Test paper handwriting eraser (wipe handwritten answers cleanly),ocr & ai tools,should,yes,partial,Verified in FAQ (up to 12 images/batch in original) and agent-docs; unlimited in clone | UI/store flow built; server/native worker integration queued for /replica-backend
+AI Erase Marks / Remove in-document watermark,ocr & ai tools,should,yes,partial,Verified in FAQ and agent-docs (images and up to 100-page PDFs) | UI/store flow built; server/native worker integration queued for /replica-backend
+AI Tamper Detection and Photoshop / splice detection,ocr & ai tools,could,yes,partial,Verified on camscanner.com and agent-docs; returns risk/confidence assessment | UI/store flow built; server/native worker integration queued for /replica-backend
+AI-generated image risk detection,ocr & ai tools,could,yes,partial,Verified in agent-docs document-protection | UI/store flow built; server/native worker integration queued for /replica-backend
+Ask AI document Q&A and summarization assistant,ocr & ai tools,could,yes,partial,Verified on camscanner.com and press releases; bring-your-own-key/open LLM in clone | UI/store flow built; server/native worker integration queued for /replica-backend
+Solver AI step-by-step academic/math problem solver,ocr & ai tools,could,unknown,partial,Verified in 2025 press release; exact mobile screen layout and subject coverage unverified | UI/store flow built; server/native worker integration queued for /replica-backend
+"Markup & freehand brush drawing (pen, highlighter, colors)",document editing & annotation,must,yes,yes,Verified in gp-03.png and FAQ
+Redaction / blackout brush to hide sensitive content or answers,document editing & annotation,should,yes,yes,Verified in FAQ; clone should support non-destructive layer + flattened export
+Insert multiple movable and resizable text boxes on a page,document editing & annotation,must,yes,yes,Verified in FAQ; clone can add font/size options too
+Add page notes / annotations,document editing & annotation,should,yes,yes,Verified in gp-03.png (Note icon) and Google Play listing
+"E-Signature capture (draw on screen, scan paper signature, or import PNG/JPG)",document editing & annotation,must,yes,yes,Verified in gp-06.png and FAQ; unlimited saved templates in clone (10 cap in original)
+"Signature placement with drag, resize, rotate, and Apply to All Pages",document editing & annotation,must,yes,yes,Verified in gp-06.png and FAQ; free in clone (Premium in original)
+"Electronic stamps and seals (customizable color, line thickness, cross-page seals)",document editing & annotation,should,yes,yes,Verified in FAQ and /sign-pdf
+Add customizable regular watermark to images and PDFs,document editing & annotation,should,yes,yes,Verified in FAQ and /add-watermark-to-pdf
+"Add anti-theft tiled watermark (text, color, opacity, size) non-destructively",document editing & annotation,should,yes,yes,Verified in FAQ; creates protected copy/export without altering source; free in clone
+Layout-aware in-image text replacement and region move/delete,document editing & annotation,could,yes,partial,Verified in agent-docs translation-editing | UI/store flow built; server/native worker integration queued for /replica-backend
+Drag-and-drop page reordering within a document,document editing & annotation,must,yes,yes,Verified in FAQ: Edit > Pages > Reorder Pages
+Add/insert new scanned or imported pages into existing document,document editing & annotation,must,yes,yes,Verified in document bottom toolbar
+Delete individual or multi-selected pages from a document,document editing & annotation,must,yes,yes,Standard document management + /delete-pdf-pages
+Collage / Jigsaw stitch multiple pages or IDs onto one A4 page,document editing & annotation,should,yes,yes,Verified in FAQ; free in clone (Premium in original)
+Long Image vertical stitching of multiple pages,document editing & annotation,should,yes,yes,Verified in FAQ and export options
+"Create and export watermark-free, full-HD PDF from scans/images",pdf tools & conversion,must,yes,yes,Free & watermark-free at full resolution in clone (original adds watermark & caps resolution on Free)
+"PDF page properties settings (A4, Letter, Legal, A3, A5, orientation, margins)",pdf tools & conversion,must,yes,yes,Verified in gp-08.png and FAQ
+Add customizable PDF page numbers,pdf tools & conversion,should,yes,yes,Verified in FAQ; free in clone (Premium in original)
+Compress / reduce PDF file size with quality presets,pdf tools & conversion,must,yes,partial,Verified in FAQ and web tools; clone adds target quality presets | UI/store flow built; server/native worker integration queued for /replica-backend
+Merge multiple PDFs or cross-folder documents into one PDF,pdf tools & conversion,must,yes,partial,"Verified in v7.14 changelog, FAQ, and /merge-pdf | UI/store flow built; server/native worker integration queued for /replica-backend"
+Split PDF and extract selected pages or page ranges to new PDF,pdf tools & conversion,must,yes,partial,Verified in FAQ and /extract-pdf-pages | UI/store flow built; server/native worker integration queued for /replica-backend
+"Organize, rotate, and delete pages inside imported PDFs",pdf tools & conversion,must,yes,partial,Verified on camscanner.com tools nav and FAQ | UI/store flow built; server/native worker integration queued for /replica-backend
+Convert scanned images or PDFs to Word (.docx),pdf tools & conversion,must,yes,partial,"Verified in gp-05.png, FAQ, and /pdf-to-word; unlimited in clone | UI/store flow built; server/native worker integration queued for /replica-backend"
+Convert scanned images or PDFs to Excel (.xlsx),pdf tools & conversion,should,yes,partial,Verified in FAQ and /pdf-to-excel; unlimited in clone | UI/store flow built; server/native worker integration queued for /replica-backend
+Convert images or PDFs to PowerPoint (.pptx),pdf tools & conversion,should,yes,partial,Verified in FAQ and /pdf-to-ppt; unlimited in clone | UI/store flow built; server/native worker integration queued for /replica-backend
+Convert PDF pages to JPG images (single or ZIP) and Long Image,pdf tools & conversion,must,yes,partial,"Verified in FAQ, agent-docs, and /pdf-to-jpg | UI/store flow built; server/native worker integration queued for /replica-backend"
+Convert images or PDFs to plain TXT or Markdown,pdf tools & conversion,should,yes,yes,Verified in agent-docs and FAQ
+"Convert Word, Excel, PPT, JPG, and TXT files to PDF",pdf tools & conversion,must,yes,partial,Verified on camscanner.com tools nav and agent-docs | UI/store flow built; server/native worker integration queued for /replica-backend
+Upgrade legacy Office formats (DOC/XLS/PPT to DOCX/XLSX/PPTX),pdf tools & conversion,could,yes,partial,Verified in agent-docs changelog v1.1.8 | UI/store flow built; server/native worker integration queued for /replica-backend
+Document Conversion Results history folder and management,pdf tools & conversion,should,yes,yes,Verified in FAQ: view and export past Word/Excel/PPT conversions
+Home screen recent documents feed and quick-action tiles,library & organization,must,yes,yes,Primary mobile landing view
+"Custom folders and nested sub-folders (create, rename, move, delete)",library & organization,must,yes,yes,Verified in FAQ and web dashboard docs
+Self-defined document naming templates (auto date/prefix/tag),library & organization,should,yes,yes,Verified in settings search snippets; exact template variable tokens unknown
+Custom document tags and multi-tag cross-folder filtering,library & organization,must,yes,yes,Verified in Google Play listing and web dashboard
+"Combined search by keyword, tag, date range, doc type, and OCR full text",library & organization,must,yes,yes,Verified in agent-docs cloud-document-management and Google Play
+"Sort documents (modified date, created date, name, size) and list/grid view",library & organization,must,yes,yes,Verified in web/mobile library descriptions
+"Multi-select batch operations (move, tag, merge, delete, export, share)",library & organization,must,yes,yes,Verified in gp-08.png (Select) and FAQ
+Recycle Bin / Trash with restore and permanent purge (no 7-day cap),library & organization,must,yes,yes,Verified in docs (7d free / 30d premium in original); clone configurable unlimited/30d+ retention
+Self-hosted cloud backup and multi-device sync (own backend + S3/object storage),"cloud sync, collaboration & web",must,yes,partial,Unlimited personal/team storage on user's own storage (replaces 200MB/10GB caps) | UI/store flow built; server/native worker integration queued for /replica-backend
+Sync over Wi-Fi only vs cellular data toggle and manual sync trigger,"cloud sync, collaboration & web",should,yes,yes,Verified in Android sync settings
+Offline-first scanning and background upload queue with conflict resolution,"cloud sync, collaboration & web",must,unknown,partial,Exact original conflict resolution UI unknown; clone implements deterministic versioning/conflict prompt | UI/store flow built; server/native worker integration queued for /replica-backend
+"Third-party cloud export & auto-upload (Google Drive, Dropbox, OneDrive, Box, Evernote)","cloud sync, collaboration & web",should,yes,partial,Official APIs/OAuth integrations; exact WebDAV/extra providers in v7.25 unknown | UI/store flow built; server/native worker integration queued for /replica-backend
+Share as encrypted/expiring URL web link,"cloud sync, collaboration & web",must,yes,yes,Verified in FAQ and Google Play
+"Share via OS share sheet (PDF, JPG, Long Image, Word, TXT) and Email to Myself","cloud sync, collaboration & web",must,yes,partial,Verified in FAQ and gp-08.png | UI/store flow built; server/native worker integration queued for /replica-backend
+Wireless printing via Android Print Framework / IPP (no vendor driver),"cloud sync, collaboration & web",should,yes,partial,Verified in Google Play listing | UI/store flow built; server/native worker integration queued for /replica-backend
+Shared With Me hub and shared folders/groups,"cloud sync, collaboration & web",should,yes,yes,Verified in collaboration docs and web dashboard
+"Collaborator roles (Viewer, Editor, Commenter) and page comments","cloud sync, collaboration & web",should,unknown,partial,High-level roles documented; exact granular permission toggles in mobile UI unverified | UI/store flow built; server/native worker integration queued for /replica-backend
+"Web Companion Dashboard (My Documents, Folders, Tags, Shared, Trash, Direct Upload)","cloud sync, collaboration & web",must,yes,yes,Verified via camscanner.com web docs; exact signed-in SPA sub-routes behind auth unknown
+"Web Document Viewer & Editor (reorder, OCR, sign, watermark, download)","cloud sync, collaboration & web",should,yes,yes,Verified via web portal docs
+"Web Online PDF Tools suite (Merge, Split, Extract, Rotate, Delete, Watermark, Protect, Sign, Convert)","cloud sync, collaboration & web",must,yes,yes,Directly verified on camscanner.com public tool pages
+Open CLI / MCP / API endpoints for automated document workflows,"cloud sync, collaboration & web",could,yes,partial,Documented on camscanner.com/agent-docs; optional clean-room REST/CLI/MCP on own backend | UI/store flow built; server/native worker integration queued for /replica-backend
+"User profile, password, and linked OAuth account settings",settings & system,should,yes,partial,Verified in FAQ and settings | UI/store flow built; server/native worker integration queued for /replica-backend
+"Default scan, crop, filter, and PDF export preferences",settings & system,must,yes,yes,Verified in FAQ/settings; complete exhaustive list of v7.25 settings toggles unknown
+"Local cache & storage management (view usage, clear cache)",settings & system,should,yes,yes,Verified in FAQ (More Settings > Clear Storage)
+Multi-language UI and OCR language pack settings,settings & system,should,yes,yes,camscanner.com supports EN/ZH-CN/ZH-TW/ES/ID; OCR supports 40+ languages
+In-app Help/FAQ and diagnostic feedback export,settings & system,could,yes,yes,Verified in FAQ; exact mobile settings layout unverified
+"Ads, Premium paywall, subscription billing, Points quotas, and forced CamScanner watermark",out of scope,could,yes,skip,"Excluded by user requirement: all features must be 100% free, ad-free, watermark-free, and unlimited"
+Remote PSTN international fax carrier transmission,out of scope,could,yes,skip,Requires paid third-party telecom/fax carrier gateway and per-page billing; out of scope for clean-room software suite unless user attaches a fax API
+"CamScanner Smart Devices hardware store (Apex 1 Pro, thermal printers, stands)",out of scope,could,yes,skip,Physical hardware products owned/sold by INTSIG; standard Android wireless print covers software printing
+"INTSIG proprietary user network, cloud endpoints, and WeChat Mini Program",out of scope,could,yes,skip,"App-owned user network, private APIs, and third-party Mini Program cannot be cloned; clone uses own backend and storage"

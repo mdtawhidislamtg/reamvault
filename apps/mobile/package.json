@@ -1,0 +1,30 @@
+{
+  "name": "@docscanner/mobile",
+  "version": "0.1.0",
+  "private": true,
+  "main": "index.ts",
+  "scripts": {
+    "start": "expo start",
+    "android": "expo run:android",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@docscanner/shared": "workspace:*",
+    "expo": "~52.0.0",
+    "expo-camera": "~16.0.0",
+    "expo-document-picker": "~13.0.0",
+    "expo-file-system": "~18.0.0",
+    "expo-image-picker": "~16.0.0",
+    "expo-local-authentication": "~15.0.0",
+    "expo-print": "~14.0.0",
+    "expo-sharing": "~13.0.0",
+    "expo-sqlite": "~15.0.0",
+    "lucide-react-native": "^0.460.0",
+    "react": "19.0.0",
+    "react-native": "0.76.5"
+  },
+  "devDependencies": {
+    "@types/react": "~19.0.0",
+    "typescript": "^5.7.2"
+  }
+}
