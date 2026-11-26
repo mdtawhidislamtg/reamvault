@@ -20,6 +20,10 @@ e2eTest('F08-H1 & F08-E1 PDF merge/split suite & empty doc selection guard', asy
     await runBtn.click();
     await expect(page.getByRole('status')).toContainText(/DocScanner_split_pdf_/i);
 
+    await page.getByRole('combobox', { name: 'Operation' }).selectOption('pdf_watermark_remove');
+    await runBtn.click();
+    await expect(page.getByRole('status')).toContainText(/DocScanner_pdf_watermark_remove_.*\.png/i);
+
     await page.goto('/app/tools');
     await scanAxe(page, '/app/tools');
     await expect(page.getByText(/DocScanner_split_pdf_/)).toBeVisible();
@@ -91,6 +95,36 @@ e2eTest('F09-H1, F09-E1, F09-E2, F09-N1 encrypted PDF, mismatched password, shar
     } finally {
       await recipientCtx.close();
     }
+  });
+});
+
+e2eTest('F09-E3 expired share link returns 410 and renders Share link expired state cleanly', async () => {
+  await withAppPage({ allowHttp4xxConsole: true }, async ({ page }) => {
+    await page.goto('/login');
+    await page.getByLabel('Email address').fill('workspace@docscanner.local');
+    await page.getByRole('textbox', { name: 'Password', exact: true }).fill('demo-password-123');
+    await page.getByRole('button', { name: 'Sign In to Dashboard' }).click();
+    await page.waitForURL('**/dashboard');
+
+    const expToken = await page.evaluate(async () => {
+      const docRes = await fetch('/api/documents', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: 'Expired Link Doc' }),
+      });
+      const { document } = (await docRes.json()) as { document: { id: string } };
+      const lnkRes = await fetch(`/api/documents/${document.id}/share-links`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ access_role: 'view', expires_at: '2020-01-01T00:00:00.000Z' }),
+      });
+      const { share_link } = (await lnkRes.json()) as { share_link: { token: string } };
+      return share_link.token;
+    });
+
+    await page.goto(`/s/${expToken}`);
+    await expect(page.getByRole('heading', { name: 'Share link expired', level: 1 })).toBeVisible();
+    await scanAxe(page, '/s/[token] expired 410');
   });
 });
 

@@ -15,7 +15,7 @@ const PDF_JOB_CATALOG: Array<{ id: JobType; label: string; outExt: string }> = [
   { id: 'compress_pdf', label: 'Compress / Reduce PDF Size', outExt: 'pdf' },
   { id: 'pdf_protect', label: 'Protect PDF with Access Password', outExt: 'pdf' },
   { id: 'pdf_watermark_add', label: 'Add Watermark to PDF', outExt: 'pdf' },
-  { id: 'pdf_watermark_remove', label: 'Remove Watermark from PDF (<=100p)', outExt: 'pdf' },
+  { id: 'pdf_watermark_remove', label: 'Remove Watermark from PDF (<=100p)', outExt: 'png' },
   { id: 'pdf_to_word', label: 'PDF to Word (.docx)', outExt: 'docx' },
   { id: 'pdf_to_excel', label: 'PDF to Excel (.xlsx)', outExt: 'xlsx' },
   { id: 'pdf_to_ppt', label: 'PDF to PowerPoint (.pptx)', outExt: 'pptx' },

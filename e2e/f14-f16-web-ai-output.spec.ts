@@ -14,8 +14,34 @@ e2eTest('F14-H1 & F14-E1 Web online PDF tool workspace, cloud import, double-cli
     await Promise.all([submitBtn.click(), submitBtn.click()]);
     await expect(page.getByRole('status')).toContainText('protect-pdf-output.pdf');
 
+    const [encDownload] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: 'Download Result' }).click(),
+    ]);
+    const encPath = await encDownload.path();
+    if (!encPath) throw new Error('Expected downloaded encrypted PDF path');
+    const encText = new TextDecoder('latin1').decode(await Deno.readFile(encPath));
+    expect(encText.startsWith('%PDF-')).toBe(true);
+    expect(encText.includes('/Encrypt')).toBe(true);
+
+    await page.goto('/tools/pdf-to-ppt');
+    await scanAxe(page, '/tools/pdf-to-ppt');
+    await page.getByRole('button', { name: 'Import from Cloud' }).click();
+    await page.getByRole('button', { name: /Run PDF to PowerPoint/i }).click();
+    await expect(page.getByRole('status')).toContainText('pdf-to-ppt-output.pptx');
+    const [pptDownload] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: 'Download Result' }).click(),
+    ]);
+    const pptPath = await pptDownload.path();
+    if (!pptPath) throw new Error('Expected downloaded PPTX path');
+    const pptBytes = await Deno.readFile(pptPath);
+    expect(pptBytes[0]).toBe(0x50);
+    expect(pptBytes[1]).toBe(0x4b);
+
+    await page.goto('/tools/protect-pdf');
     await page.goBack();
-    await expect(page).toHaveURL(/\/$/);
+    await expect(page).toHaveURL(/\/tools\/pdf-to-ppt/);
   });
 });
 
@@ -75,6 +101,42 @@ e2eTest('F16-H1 & F16-N1 Web login (real /api/auth/login), invalid password erro
     await scanAxe(page, '/app/auth');
     await page.goto('/design');
     await scanAxe(page, '/design');
+  });
+});
+
+e2eTest('F16-E1 Multi-context Active Sessions UI lists and revokes second device session', async () => {
+  await withAppPage(async ({ browser, page }) => {
+    await page.goto('/login');
+    await page.getByLabel('Email address').fill('workspace@docscanner.local');
+    await page.getByRole('textbox', { name: 'Password', exact: true }).fill('demo-password-123');
+    await page.getByRole('button', { name: 'Sign In to Dashboard' }).click();
+    await page.waitForURL('**/dashboard');
+
+    const secondCtx = await browser.newContext({ baseURL: new URL(page.url()).origin });
+    try {
+      const secondPage = await secondCtx.newPage();
+      await secondPage.goto('/login');
+      await secondPage.getByLabel('Email address').fill('workspace@docscanner.local');
+      await secondPage.getByRole('textbox', { name: 'Password', exact: true }).fill('demo-password-123');
+      await secondPage.getByRole('button', { name: 'Sign In to Dashboard' }).click();
+      await secondPage.waitForURL('**/dashboard');
+
+      await page.goto('/app/me');
+      await expect(page.getByText('Current Device')).toBeVisible();
+      const items = page.locator('ul li').filter({ hasText: 'Expires' });
+      const countBefore = await items.count();
+      expect(countBefore).toBeGreaterThanOrEqual(2);
+
+      const nonCurrent = items.filter({ hasNotText: 'Current Device' }).first();
+      await nonCurrent.getByRole('button', { name: 'Revoke' }).click();
+      await expect(page.getByRole('status')).toContainText(/Session revoked/i);
+      await expect(items).toHaveCount(countBefore - 1);
+
+      const secondMe = await secondCtx.request.get('/api/me');
+      expect(secondMe.status()).toBe(401);
+    } finally {
+      await secondCtx.close();
+    }
   });
 });
 

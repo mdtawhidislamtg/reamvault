@@ -42,6 +42,7 @@ export default function WebOnlinePdfToolPage({ params }: { params: Promise<{ slu
   const [files, setFiles] = useState<string[]>([]);
   const [password, setPassword] = useState('');
   const [completedFile, setCompletedFile] = useState<string | null>(null);
+  const [downloading, setDownloading] = useState(false);
 
   const handleImportFromCloud = () => {
     const first = snapshot.documents[0];
@@ -54,19 +55,51 @@ export default function WebOnlinePdfToolPage({ params }: { params: Promise<{ slu
     setCompletedFile(outName);
   };
 
-  const handleDownloadResult = () => {
-    const bytes = buildCleanPdfBytes(
-      [{ title: meta.title, lines: [`Processed inputs: ${files.join(', ') || 'Workspace file'}`, 'Exported free & watermark-free.'] }],
-      { page_size: 'A4', orientation: 'portrait', margin_mm: 10, show_page_numbers: true },
-      meta.title,
-    );
-    const blob = new Blob([bytes.buffer as ArrayBuffer], { type: 'application/pdf' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = completedFile ?? `${slug}.pdf`;
-    a.click();
-    URL.revokeObjectURL(url);
+  const handleDownloadResult = async () => {
+    if (downloading) return;
+    setDownloading(true);
+    try {
+      const filename = completedFile ?? `${slug}.${meta.ext}`;
+      const res = await fetch('/api/export-pdf', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: filename.replace(/\.[^.]+$/, ''),
+          output_format: meta.ext,
+          password: password.length >= 4 ? password : undefined,
+          compress_preset: slug === 'compress-pdf' ? 'compact' : undefined,
+          pages: [
+            {
+              title: meta.title,
+              lines: [
+                `Processed inputs: ${files.join(', ') || 'Workspace file'}`,
+                'Exported free & watermark-free via DocScanner Worker.',
+              ],
+            },
+          ],
+        }),
+      });
+      const blob = res.ok
+        ? await res.blob()
+        : new Blob(
+            [
+              buildCleanPdfBytes(
+                [{ title: meta.title, lines: [`Processed inputs: ${files.join(', ') || 'Workspace file'}`, 'Exported free & watermark-free.'] }],
+                { page_size: 'A4', orientation: 'portrait', margin_mm: 10, show_page_numbers: true },
+                meta.title,
+              ).buffer as ArrayBuffer,
+            ],
+            { type: 'application/pdf' },
+          );
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    } finally {
+      setDownloading(false);
+    }
   };
 
   return (

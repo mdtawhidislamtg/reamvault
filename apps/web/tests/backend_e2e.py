@@ -172,6 +172,61 @@ def main():
         assert st == 200 and ocr_langs["supported_ui_languages"] >= 41 and ocr_langs["installed_count"] >= 41
         st, ocr_res = a.req("POST", "/api/ocr", {"fallback_text": "Verified OCR", "languages": ["es", "en"]})
         assert st == 200 and ocr_res["text"] == "Verified OCR" and "spa" in ocr_res["lang"]
+        # F05-N1: empty & invalid image payloads must handle gracefully with non-5xx
+        st_empty, ocr_empty = anon.req("POST", "/api/ocr", {})
+        assert st_empty < 500 and "text" in ocr_empty
+        st_bad_img, _ = anon.req("POST", "/api/ocr", {"image_base64": "not-a-valid-data-url"})
+        assert st_bad_img < 500
+
+        # F08-N1: storage upload MIME + >40 MB Office limit + 0-byte guards
+        def multipart_post(client, filename: str, mime: str, content: bytes):
+            boundary = "----DocScannerBoundary7d9e"
+            head = (
+                f"--{boundary}\r\n"
+                f'Content-Disposition: form-data; name="file"; filename="{filename}"\r\n'
+                f"Content-Type: {mime}\r\n\r\n"
+            ).encode()
+            tail = f"\r\n--{boundary}--\r\n".encode()
+            return client.req(
+                "POST",
+                "/api/storage/upload",
+                body=head + content + tail,
+                headers={"Content-Type": f"multipart/form-data; boundary={boundary}"},
+            )
+
+        assert multipart_post(a, "payload.exe", "application/x-msdownload", b"MZ")[0] == 415
+        assert multipart_post(a, "empty.pdf", "application/pdf", b"")[0] == 413
+        oversized_docx = b"P" * (41 * 1024 * 1024)
+        assert multipart_post(a, "huge.docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", oversized_docx)[0] == 413
+
+        # F09-E1 & F09-N1: expired share link (410) & verify rate limit (429)
+        st, exp_lnk = a.req("POST", f"/api/documents/{doc_id}/share-links", {"access_role": "view", "expires_at": "2020-01-01T00:00:00.000Z"})
+        assert st == 201
+        exp_tok = exp_lnk["share_link"]["token"]
+        assert anon.req("GET", f"/api/s/{exp_tok}")[0] == 410
+        assert anon.req("POST", f"/api/s/{exp_tok}/verify", {})[0] == 410
+
+        st, rl_lnk = a.req("POST", f"/api/documents/{doc_id}/share-links", {"access_role": "view", "password": "secret-rl"})
+        assert st == 201
+        rl_tok = rl_lnk["share_link"]["token"]
+        for _ in range(10):
+            assert anon.req("POST", f"/api/s/{rl_tok}/verify", {"password": "wrong"})[0] == 401
+        assert anon.req("POST", f"/api/s/{rl_tok}/verify", {"password": "wrong"})[0] == 429
+
+        # F11-E1: offline delta sync push (apply + idempotent replay + version conflict + pull)
+        sync_ops = {
+            "device_id": "test-device-1",
+            "operations": [
+                {"client_op_id": "op-apply-1", "entity_type": "document", "entity_id": doc_id, "operation": "upsert", "base_version": 1},
+                {"client_op_id": "op-conflict-1", "entity_type": "document", "entity_id": doc_id, "operation": "upsert", "base_version": 0},
+            ],
+        }
+        st, sync_res = a.req("POST", "/api/sync/push", sync_ops)
+        assert st == 200 and "op-apply-1" in sync_res["applied"] and len(sync_res["conflicts"]) == 1
+        st, sync_replay = a.req("POST", "/api/sync/push", sync_ops)
+        assert st == 200 and "op-apply-1" in sync_replay["applied"]
+        st, sync_pull = a.req("GET", "/api/sync/push?since=1970-01-01T00:00:00.000Z")
+        assert st == 200 and len(sync_pull["documents"]) >= 1
 
         # 8c. Backend AI worker utilities & tenant isolation check on /api/ai
         assert anon.req("POST", "/api/ai", {"tool": "receipt_extract", "document_id": doc_id, "text": "test"})[0] == 401
