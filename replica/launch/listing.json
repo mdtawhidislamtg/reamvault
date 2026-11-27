@@ -1,0 +1,22 @@
+{
+  "avoid": [
+    "CamScanner",
+    "INTSIG",
+    "INTSIG Information",
+    "DocScanner",
+    "DocScanner Suite"
+  ],
+  "app_store": {
+    "name": "ReamVault: PDF Vault & OCR",
+    "subtitle": "Private offline scans to PDF",
+    "promotional_text": "Keep crisp unbranded scans, searchable 41-language OCR, and private PDF tools on your device or your own server — with zero interrupting ads.",
+    "keywords": "scanner,document,receipt,sign,signature,merge,split,compress,translate,folder,redact,backup,paper",
+    "description": "ReamVault puts private scanning and clean PDF creation back under your control — with zero video ads interrupting saves, zero forced watermarks, and zero surprise subscriptions.\n\nBuilt for students, researchers, field professionals, and desktop workers tired of losing scans or fighting popups.\n\nHOW IT FIXES DAILY SCANNING:\n- Zero Pre-Save Ads: Scan single sheets, receipts, book spreads, or IDs straight to save without waiting out popups.\n- Unbranded Full-Resolution PDFs: Export crisp A4/Letter PDFs or lock confidential files with 128-bit password encryption.\n- Offline-Ready 41-Language OCR: Search every document by recognized text or export directly to Word (.docx), Excel (.xlsx), and PowerPoint (.pptx).\n- Reusable Signatures & Markup: Sign once and place across pages, hide sensitive details with blackout redaction, or erase handwriting ink cleanly on test papers.\n- Self-Hosted Web Companion: Access the same vault from your Windows, Mac, or Linux browser with expiring share links and active session controls.\n\nAll features in ReamVault run without points quotas or paywall lockouts.",
+    "whats_new": "ReamVault launch: offline-ready 41-language Tesseract OCR, OpenXML .docx/.xlsx/.pptx exports, test paper handwriting eraser, JPEG tamper risk analyzer, and active device session revocation."
+  },
+  "google_play": {
+    "title": "ReamVault: PDF Vault & OCR",
+    "short_description": "Scan paper to clean PDFs with offline 41-language OCR and zero ads.",
+    "full_description": "ReamVault turns your camera or existing desktop files into crisp, unbranded PDFs and searchable text without ads, scan caps, or hidden renewal traps.\n\nCORE PRIVACY & WORKFLOW GUARANTEES:\n- Zero Interruptions: No full-screen ads before saving an exam or receipt.\n- Works Offline First: Capture, crop corners, run local filters, and extract text across 41 installed OCR languages on your device.\n- Full PDF & Office Workbench: Merge, split, compress, encrypt with passwords, add custom watermarks, and convert to Word (.docx), Excel (.xlsx), or PowerPoint (.pptx).\n- AI Document Helpers: Wipe colorful handwritten ink off printed sheets cleanly, parse receipt fields to structured JSON, and inspect image splice residuals.\n- Complete Data Ownership: Sync to your own server, manage and revoke active login sessions individually, export or restore anywhere, or erase your account completely.\n\nPrivacy Policy & Self-Hosted Infrastructure details: https://reamvault.com/privacy"
+  }
+}
