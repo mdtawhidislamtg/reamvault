@@ -58,7 +58,7 @@ def main():
 
     server = subprocess.Popen(
         ["deno", "run", "-A", "node_modules/next/dist/bin/next", "start", "-p", "3105"],
-        cwd="/root/doc-scanner-replica/apps/web",
+        cwd=os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
         env=env,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,

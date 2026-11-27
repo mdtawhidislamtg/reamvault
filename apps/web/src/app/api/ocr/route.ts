@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { execFileSync, spawn } from 'node:child_process';
 import { OCR_LANGUAGE_CATALOG, resolveTesseractLangSpec } from '@reamvault/shared';
+import { getWorkerDir } from '@/server/jobs';
 
 let cachedInstalledLangs: Set<string> | null = null;
 
@@ -25,7 +26,7 @@ function runPythonOcr(imageBase64: string, lang: string): Promise<{ text: string
     const script = [
       'import base64, io, json, sys',
       'from PIL import Image',
-      'sys.path.insert(0, "/root/doc-scanner-replica/services/worker")',
+      `sys.path.insert(0, ${JSON.stringify(getWorkerDir())})`,
       'import doc_processor as dp',
       'raw = base64.b64decode(sys.stdin.read())',
       'im = Image.open(io.BytesIO(raw))',

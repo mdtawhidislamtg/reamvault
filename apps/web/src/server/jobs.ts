@@ -59,12 +59,22 @@ export type WorkerCommand =
   | 'tamper_check'
   | 'receipt_extract';
 
+export function getWorkerDir(): string {
+  const configured = process.env.WORKER_DIR?.trim();
+  if (configured) return path.resolve(configured);
+  const candidates = [
+    path.resolve(process.cwd(), '../../services/worker'),
+    path.resolve(process.cwd(), 'services/worker'),
+  ];
+  return candidates.find((dir) => fs.existsSync(path.join(dir, 'doc_processor.py'))) ?? candidates[0];
+}
+
 export function runPythonWorkerJson<T = { base64: string; size: number }>(
   command: WorkerCommand,
   payload: Record<string, unknown>,
 ): Promise<T> {
   return new Promise((resolve, reject) => {
-    const scriptPath = '/root/doc-scanner-replica/services/worker/doc_processor.py';
+    const scriptPath = path.join(getWorkerDir(), 'doc_processor.py');
     const child = spawn('python3', [scriptPath, command]);
     let out = '';
     let err = '';

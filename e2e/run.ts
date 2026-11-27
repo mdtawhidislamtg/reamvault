@@ -2,9 +2,9 @@
  * Boot an isolated Next.js production server against a fresh temporary SQLite DB + uploads dir,
  * execute Playwright E2E + axe specs in e2e/, and tear down cleanly.
  */
-import { join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 
-const REPO_ROOT = '/root/doc-scanner-replica';
+const REPO_ROOT = resolve(dirname(new URL(import.meta.url).pathname), '..');
 const WEB_DIR = join(REPO_ROOT, 'apps/web');
 const TMP_DIR = await Deno.makeTempDir({ prefix: 'reamvault_e2e_pw_' });
 const DB_PATH = join(TMP_DIR, 'e2e.db');

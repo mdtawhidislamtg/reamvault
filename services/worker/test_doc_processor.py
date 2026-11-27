@@ -1,10 +1,11 @@
 import unittest
 from PIL import Image, ImageDraw
+import os
 import sys
 import zipfile
 import io
 
-sys.path.insert(0, "/root/doc-scanner-replica/services/worker")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import doc_processor as dp
 
 
