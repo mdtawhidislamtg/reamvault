@@ -1,0 +1,12 @@
+.git
+node_modules
+apps/web/.next
+CamScanner.apk
+apks
+replica
+e2e
+apps/web/data
+*.db
+*.db-shm
+*.db-wal
+test-results

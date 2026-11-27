@@ -93,6 +93,9 @@ e2eTest('F16-H1 & F16-N1 Web login (real /api/auth/login), invalid password erro
     await page.goto('/privacy');
     await scanAxe(page, '/privacy');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await page.goto('/terms');
+    await scanAxe(page, '/terms');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 
     await page.goto('/app/me');
     await scanAxe(page, '/app/me');
@@ -140,9 +143,9 @@ e2eTest('F16-E1 Multi-context Active Sessions UI lists and revokes second device
   });
 });
 
-e2eTest('Cross-viewport layout responsiveness & all 34-route axe audit (390px and 1440px)', async () => {
+e2eTest('Cross-viewport layout responsiveness & all 35-route axe audit (390px and 1440px)', async () => {
   const routes390 = [
-    '/', '/login', '/privacy', '/design', '/dashboard', '/dashboard/docs/doc-contract-01',
+    '/', '/login', '/privacy', '/terms', '/design', '/dashboard', '/dashboard/docs/doc-contract-01',
     '/tools/merge-pdf', '/tools/protect-pdf', '/app', '/app/auth', '/app/lock', '/app/files',
     '/app/search', '/app/shared', '/app/tools', '/app/pdf-tools', '/app/ai-tools', '/app/trash',
     '/app/me', '/app/capture', '/app/capture/id', '/app/capture/book', '/app/import',

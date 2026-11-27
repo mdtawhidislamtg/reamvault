@@ -37,9 +37,9 @@ export default function PrivacyPolicyPage() {
       </section>
 
       <section className="rounded-lg border border-border bg-surface p-5 space-y-2 text-sm">
-        <h2 className="font-semibold">Account Deletion & Ephemeral Uploads</h2>
+        <h2 className="font-semibold">Essential Cookie & Account Deletion</h2>
         <p className="text-text-muted">
-          Deleting your account from <Link href="/app/me" className="text-accent-text underline">Me & Settings</Link> immediately cascades deletion across all database records, revokes active sessions, and deletes stored files. Anonymous files uploaded to browser PDF tools are purged automatically within 24 hours.
+          ReamVault sets only one strictly necessary HttpOnly authentication cookie (<code className="font-mono text-xs text-text">reamvault_session</code>) when you sign in, with zero non-essential advertising or analytics cookies. Deleting your account from <Link href="/app/me" className="text-accent-text underline">Me & Settings</Link> immediately cascades deletion across all database records, revokes active sessions, and deletes stored files. Anonymous files uploaded to browser PDF tools are purged automatically within 24 hours. See also our <Link href="/terms" className="text-accent-text underline">Terms of Service</Link>.
         </p>
       </section>
     </main>

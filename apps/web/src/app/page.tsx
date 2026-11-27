@@ -354,6 +354,17 @@ export default function WebLandingPage() {
           </div>
         </section>
       </main>
+
+      <footer className="border-t border-border bg-bg py-6">
+        <div className="mx-auto max-w-content px-4 sm:px-6 flex flex-wrap items-center justify-between gap-4 text-xs text-text-muted">
+          <span>ReamVault — Zero-ad, local-first document scanner and PDF vault.</span>
+          <div className="flex items-center gap-4">
+            <Link href="/privacy" className="hover:text-text underline">Privacy Policy</Link>
+            <Link href="/terms" className="hover:text-text underline">Terms of Service</Link>
+            <Link href="/login" className="hover:text-text underline">Sign In</Link>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }
