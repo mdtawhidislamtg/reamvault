@@ -4,12 +4,12 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { CloudOff, ShieldCheck } from 'lucide-react';
 import { Badge, Button, Input, PasswordField, Toast } from '@/components/ui';
-import { useDocScanner } from '@/components/app/store-provider';
+import { useReamVault } from '@/components/app/store-provider';
 
 /** S02: Mobile Auth & Local-Only Onboarding wired to /api/auth/login. */
 export default function MobileAuthPage() {
   const router = useRouter();
-  const { snapshot, store, setOffline } = useDocScanner();
+  const { snapshot, store, setOffline } = useReamVault();
   const [email, setEmail] = useState(snapshot.user.email);
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -44,10 +44,10 @@ export default function MobileAuthPage() {
         <div className="space-y-1">
           <h1 className="text-xl font-bold text-text flex items-center gap-2">
             <ShieldCheck className="h-5 w-5 text-accent-text" aria-hidden="true" />
-            DocScanner Mobile
+            ReamVault Mobile Vault
           </h1>
           <p className="text-sm text-text-muted">
-            Sign in (demo: demo-password-123) or scan completely offline on this device.
+            Sign in (demo: demo-password-123) or keep scanning privately offline on this device.
           </p>
         </div>
 

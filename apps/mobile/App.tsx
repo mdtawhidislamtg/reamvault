@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { createSeedBundle, DocScannerStore } from '@docscanner/shared';
+import { createSeedBundle, ReamVaultStore } from '@reamvault/shared';
 import { themeTokens } from './src/theme/tokens';
 
 export type MobileScreenId =
@@ -8,7 +8,7 @@ export type MobileScreenId =
   | 'S10' | 'S11' | 'S12' | 'S13' | 'S14' | 'S15' | 'S16' | 'S17' | 'S18'
   | 'S19' | 'S20' | 'S21' | 'S22' | 'S23' | 'S24' | 'S25';
 
-const store = new DocScannerStore(createSeedBundle());
+const store = new ReamVaultStore(createSeedBundle());
 
 const SCREEN_TITLES: Record<MobileScreenId, string> = {
   S01: 'App Lock',
@@ -38,7 +38,7 @@ const SCREEN_TITLES: Record<MobileScreenId, string> = {
   S25: 'AI Utilities Hub',
 };
 
-/** Clean-room Android mobile root implementing navigation across S01–S25 backed by @docscanner/shared. */
+/** Clean-room Android mobile root implementing navigation across S01–S25 backed by @reamvault/shared. */
 export default function App() {
   const [screen, setScreen] = useState<MobileScreenId>('S03');
   const [query, setQuery] = useState('');

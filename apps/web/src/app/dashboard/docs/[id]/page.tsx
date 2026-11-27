@@ -4,16 +4,16 @@ import React, { use, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Download, Link2, MessageSquare, PenTool, ScanText } from 'lucide-react';
-import { buildCleanPdfBytes } from '@docscanner/shared';
+import { buildCleanPdfBytes } from '@reamvault/shared';
 import { ProtectedDocumentGate } from '@/components/app/protected-doc-gate';
-import { useDocScanner } from '@/components/app/store-provider';
+import { useReamVault } from '@/components/app/store-provider';
 import { Badge, Button, Input, SegmentedToggle, Toast } from '@/components/ui';
 
 /** S29: Web Document Viewer, OCR Side Panel, Collaboration Comments & Link Share. */
 export default function WebDocumentViewerPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const router = useRouter();
-  const { snapshot, store } = useDocScanner();
+  const { snapshot, store } = useReamVault();
   const doc = store.getDocument(id);
   const pages = store.getPagesForDocument(id);
   const [selectedIdx, setSelectedIdx] = useState(0);

@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { FolderOpen, HardDrive, Search, Share2, Tag as TagIcon, Trash2, Users } from 'lucide-react';
-import { useDocScanner } from '@/components/app/store-provider';
+import { useReamVault } from '@/components/app/store-provider';
 import {
   Badge,
   Button,
@@ -22,7 +22,7 @@ type WebSection = 'my_docs' | 'shared' | 'tags' | 'trash';
 /** S28: Web Cloud Dashboard mirroring My Documents, Shared with me, Tags, Trash & Direct Upload. */
 export default function WebDashboardPage() {
   const router = useRouter();
-  const { snapshot, store, previewState } = useDocScanner();
+  const { snapshot, store, previewState } = useReamVault();
   const [section, setSection] = useState<WebSection>('my_docs');
   const [activeFolderId, setActiveFolderId] = useState<string | null>(null);
   const [selectedTagId, setSelectedTagId] = useState<string | undefined>(undefined);
@@ -64,7 +64,7 @@ export default function WebDashboardPage() {
       {/* Desktop Sidebar */}
       <aside className="hidden md:flex w-sidebar shrink-0 flex-col border-r border-border bg-surface p-4 gap-5">
         <div className="flex items-center justify-between">
-          <Link href="/" className="text-base font-bold text-text">DocScanner Web</Link>
+          <Link href="/" className="text-base font-bold text-text">ReamVault Web</Link>
           <Badge tone="success">Free</Badge>
         </div>
 
@@ -126,7 +126,7 @@ export default function WebDashboardPage() {
 
       <div className="flex-1 min-w-0 flex flex-col">
         <header className="min-h-header border-b border-border px-4 py-2 sm:px-6 flex flex-wrap items-center justify-between gap-2 sm:gap-4">
-          <h1 className="sr-only">DocScanner Web Cloud Dashboard</h1>
+          <h1 className="sr-only">ReamVault Web Cloud Dashboard</h1>
           <div className="flex-1 min-w-[200px] max-w-md">
             <SearchInput
               placeholder="Search Web Library & OCR text..."

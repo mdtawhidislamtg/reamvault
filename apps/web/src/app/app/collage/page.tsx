@@ -4,13 +4,13 @@ import React, { Suspense, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Check, LayoutGrid } from 'lucide-react';
 import { AppShell, ScreenSkeleton } from '@/components/app/app-shell';
-import { useDocScanner } from '@/components/app/store-provider';
+import { useReamVault } from '@/components/app/store-provider';
 import { Badge, Button, Toast } from '@/components/ui';
 
 function CollageInner() {
   const router = useRouter();
   const params = useSearchParams();
-  const { snapshot, store } = useDocScanner();
+  const { snapshot, store } = useReamVault();
   const docId = params.get('docId') ?? snapshot.documents[0]?.id;
   const pages = docId ? store.getPagesForDocument(docId) : snapshot.pages.slice(0, 2);
 

@@ -29,7 +29,7 @@ export interface PdfPageInput {
 export function buildCleanPdfBytes(
   pages: PdfPageInput[],
   settings: PdfSettings,
-  documentTitle = 'DocScanner Export',
+  documentTitle = 'ReamVault Export',
 ): Uint8Array {
   const safePages = pages.length > 0 ? pages : [{ title: documentTitle, lines: ['Empty document'] }];
   const [baseW, baseH] = PAGE_SIZES_PT[settings.page_size] ?? PAGE_SIZES_PT.A4;

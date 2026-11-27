@@ -13,10 +13,10 @@
   --color-text-muted: #555e6a;
   --color-text-on-dark: #f8fafc;
   --color-text-on-dark-muted: #cbd5e1;
-  --color-accent: #2f5bea;
-  --color-accent-hover: #2347c5;
-  --color-accent-soft: #eef2ff;
-  --color-accent-text: #1e40af;
+  --color-accent: #5b21b6;
+  --color-accent-hover: #4c1d95;
+  --color-accent-soft: #f5f3ff;
+  --color-accent-text: #4c1d95;
   --color-on-accent: #ffffff;
   --color-danger: #c62828;
   --color-danger-soft: #fef2f2;
@@ -24,7 +24,7 @@
   --color-success-soft: #f0fdf4;
   --color-warning: #9a3412;
   --color-warning-soft: #fff7ed;
-  --color-focus-ring: #2f5bea;
+  --color-focus-ring: #5b21b6;
 
   /* Typography */
   --font-sans: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;

@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { FolderPlus, Grid, List, Lock, Trash2 } from 'lucide-react';
 import { AppShell } from '@/components/app/app-shell';
-import { useDocScanner } from '@/components/app/store-provider';
+import { useReamVault } from '@/components/app/store-provider';
 import {
   Badge,
   Button,
@@ -22,7 +22,7 @@ import {
 /** S04: Files & Nested Folders Library with sort, grid/list view, tag filters, and locked folders. */
 export default function FilesLibraryPage() {
   const router = useRouter();
-  const { snapshot, store, previewState } = useDocScanner();
+  const { snapshot, store, previewState } = useReamVault();
   const [activeFolderId, setActiveFolderId] = useState<string | null>(null);
   const [unlockedFolders, setUnlockedFolders] = useState<string[]>([]);
   const [lockPromptFolderId, setLockPromptFolderId] = useState<string | null>(null);

@@ -13,9 +13,9 @@ import {
   Sigma,
   Sparkles,
 } from 'lucide-react';
-import { type JobType } from '@docscanner/shared';
+import { type JobType } from '@reamvault/shared';
 import { AppShell } from '@/components/app/app-shell';
-import { useDocScanner } from '@/components/app/store-provider';
+import { useReamVault } from '@/components/app/store-provider';
 import { Badge, Button, Input, Toast } from '@/components/ui';
 import { toRasterPngDataUrl } from '@/lib/raster';
 
@@ -41,7 +41,7 @@ const AI_TOOLS: Array<{
 /** S25: Specialized AI & App-Only Utilities Hub. */
 export default function AiToolsHubPage() {
   const router = useRouter();
-  const { snapshot, store, offline } = useDocScanner();
+  const { snapshot, store, offline } = useReamVault();
   const [selectedTool, setSelectedTool] = useState(AI_TOOLS[0].id);
   const [selectedDocId, setSelectedDocId] = useState(snapshot.documents[0]?.id ?? '');
   const [prompt, setPrompt] = useState('Summarize key payment terms and amounts in this document.');

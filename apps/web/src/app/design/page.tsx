@@ -70,7 +70,7 @@ export default function DesignSystemPage() {
       <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-6">
         <div>
           <Badge tone="accent">Isolated Component Workbench · /design</Badge>
-          <h1 className="mt-2 text-xl font-bold text-text">DocScanner Design System Primitives</h1>
+          <h1 className="mt-2 text-xl font-bold text-text">ReamVault Design System Primitives</h1>
           <p className="mt-1 text-sm text-text-muted">
             Built purely from CSS custom properties & Tailwind theme tokens (0 raw hex, Lucide icons, WCAG AA validated).
           </p>

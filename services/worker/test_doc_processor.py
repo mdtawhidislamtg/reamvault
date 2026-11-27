@@ -33,7 +33,7 @@ class TestDocProcessor(unittest.TestCase):
         self.assertEqual(left.width + right.width, img.width)
 
     def test_ocr_pdf_merge_compress_encrypt_and_office(self):
-        img = self._sample_doc_image("DOCSCANNER")
+        img = self._sample_doc_image("REAMVAULT")
         ocr = dp.run_ocr(img)
         self.assertIn("text", ocr)
         wm = dp.add_tiled_watermark(img, "CONFIDENTIAL")

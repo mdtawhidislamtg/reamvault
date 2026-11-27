@@ -13,10 +13,10 @@ import {
   SlidersHorizontal,
   StickyNote,
 } from 'lucide-react';
-import { buildPreviewFilterCss } from '@docscanner/shared';
+import { buildPreviewFilterCss } from '@reamvault/shared';
 import { AppShell } from '@/components/app/app-shell';
 import { ProtectedDocumentGate } from '@/components/app/protected-doc-gate';
-import { useDocScanner } from '@/components/app/store-provider';
+import { useReamVault } from '@/components/app/store-provider';
 import {
   Badge,
   BottomActionToolbar,
@@ -30,7 +30,7 @@ import {
 export default function PageDetailView({ params }: { params: Promise<{ id: string; pageId: string }> }) {
   const { id, pageId } = use(params);
   const router = useRouter();
-  const { snapshot, store } = useDocScanner();
+  const { snapshot, store } = useReamVault();
   const doc = store.getDocument(id);
   const pages = store.getPagesForDocument(id);
   const pageIndex = pages.findIndex((p) => p.id === pageId);

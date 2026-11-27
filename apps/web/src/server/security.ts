@@ -105,4 +105,4 @@ export function getClientIp(req: NextRequest): string {
   return req.headers.get('x-real-ip') || '127.0.0.1';
 }
 
-export const SESSION_COOKIE_NAME = 'docscanner_session';
+export const SESSION_COOKIE_NAME = 'reamvault_session';

@@ -17,7 +17,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { AppShell } from '@/components/app/app-shell';
-import { useDocScanner } from '@/components/app/store-provider';
+import { useReamVault } from '@/components/app/store-provider';
 import { Badge } from '@/components/ui';
 
 const TOOL_GROUPS = [
@@ -54,7 +54,7 @@ const TOOL_GROUPS = [
 
 /** S07: Categorized Tools Directory & Document Conversion Results History. */
 export default function ToolsDirectoryPage() {
-  const { snapshot } = useDocScanner();
+  const { snapshot } = useReamVault();
 
   return (
     <AppShell title="Tools Directory">

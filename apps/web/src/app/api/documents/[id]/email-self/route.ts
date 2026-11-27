@@ -25,7 +25,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   const mail = await sendTransactionalEmail(db, {
     userId: auth.userId,
     to: toEmail,
-    subject: `DocScanner Export: ${docTitle}`,
+    subject: `ReamVault Export: ${docTitle}`,
     html: `<p>Your watermark-free ${parsed.data.format.toUpperCase()} export for <strong>${docTitle}</strong> is ready.</p>`,
     text: `Your watermark-free ${parsed.data.format.toUpperCase()} export for "${docTitle}" is ready.`,
   });

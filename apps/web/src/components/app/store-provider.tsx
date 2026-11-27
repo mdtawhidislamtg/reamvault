@@ -2,12 +2,12 @@
 
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { createSeedBundle, DocScannerStore, type AppSeedBundle } from '@docscanner/shared';
+import { createSeedBundle, ReamVaultStore, type AppSeedBundle } from '@reamvault/shared';
 
 export type ScreenPreviewState = 'normal' | 'empty' | 'loading' | 'error' | 'no-permission';
 
 interface StoreContextValue {
-  store: DocScannerStore;
+  store: ReamVaultStore;
   snapshot: AppSeedBundle;
   offline: boolean;
   setOffline: (next: boolean) => void;
@@ -17,12 +17,12 @@ interface StoreContextValue {
 }
 
 const StoreContext = createContext<StoreContextValue | null>(null);
-const STORAGE_KEY = 'docscanner_workspace_v1';
-const OFFLINE_KEY = 'docscanner_offline_v1';
+const STORAGE_KEY = 'reamvault_workspace_v1';
+const OFFLINE_KEY = 'reamvault_offline_v1';
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const [store] = useState(() => new DocScannerStore(createSeedBundle()));
+  const [store] = useState(() => new ReamVaultStore(createSeedBundle()));
   const [snapshot, setSnapshot] = useState<AppSeedBundle>(() => store.getSnapshot());
   const [offline, setOfflineState] = useState(false);
   const [previewState, setPreviewState] = useState<ScreenPreviewState>('normal');
@@ -116,8 +116,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }
 
-export function useDocScanner(): StoreContextValue {
+export function useReamVault(): StoreContextValue {
   const ctx = useContext(StoreContext);
-  if (!ctx) throw new Error('useDocScanner must be used inside StoreProvider');
+  if (!ctx) throw new Error('useReamVault must be used inside StoreProvider');
   return ctx;
 }

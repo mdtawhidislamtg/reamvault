@@ -16,8 +16,8 @@
     "plugins": [{ "name": "next" }],
     "paths": {
       "@/*": ["./src/*"],
-      "@docscanner/shared": ["../../packages/shared/src/index.ts"],
-      "@docscanner/shared/*": ["../../packages/shared/src/*"]
+      "@reamvault/shared": ["../../packages/shared/src/index.ts"],
+      "@reamvault/shared/*": ["../../packages/shared/src/*"]
     }
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],

@@ -4,13 +4,13 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Trash2 } from 'lucide-react';
 import { AppShell } from '@/components/app/app-shell';
-import { useDocScanner } from '@/components/app/store-provider';
+import { useReamVault } from '@/components/app/store-provider';
 import { Badge, Button, DocumentCard, EmptyState, Modal, Toast } from '@/components/ui';
 
 /** S09: Recycle Bin / Trash with full Restore and Permanent Delete (no 7-day forced cap). */
 export default function RecycleBinPage() {
   const router = useRouter();
-  const { store, previewState } = useDocScanner();
+  const { store, previewState } = useReamVault();
   const [confirmEmptyOpen, setConfirmEmptyOpen] = useState(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 

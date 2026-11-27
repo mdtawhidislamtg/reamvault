@@ -1,0 +1,28 @@
+{
+  "brand": {
+    "name": "ReamVault",
+    "tagline": "Keep crisp scans, searchable text, and private PDFs in your own vault.",
+    "domain": "reamvault.com",
+    "app_domain": "reamvault.app",
+    "primary_color": "#5b21b6",
+    "hover_color": "#4c1d95",
+    "soft_color": "#f5f3ff"
+  },
+  "avoid": [
+    "CamScanner",
+    "INTSIG",
+    "INTSIG Information",
+    "DocScanner",
+    "DocScanner Suite"
+  ],
+  "domains": [
+    "camscanner.com",
+    "intsig.com",
+    "docscanner.local"
+  ],
+  "colors": [
+    "#00aa9a",
+    "#07494f",
+    "#2f5bea"
+  ]
+}

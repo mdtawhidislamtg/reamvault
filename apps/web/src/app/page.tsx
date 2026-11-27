@@ -45,7 +45,7 @@ export default function WebLandingPage() {
         <div className="mx-auto flex h-header max-w-content items-center justify-between px-4 sm:px-6">
           <Link href="/" className="text-base font-bold text-text flex items-center gap-2">
             <ShieldCheck className="h-5 w-5 text-accent-text" aria-hidden="true" />
-            <span>DocScanner Suite</span>
+            <span>ReamVault</span>
           </Link>
           <nav aria-label="Public navigation" className="flex items-center gap-2 sm:gap-3">
             <Link href="/app" className="text-sm font-medium text-text-muted hover:text-text px-2 py-1">
@@ -69,12 +69,12 @@ export default function WebLandingPage() {
       <main className="flex-1">
         <section className="border-b border-border bg-surface py-12 sm:py-16">
           <div className="mx-auto max-w-content px-4 sm:px-6">
-            <Badge tone="success">100% Free · Zero Watermarks · Own Backend & Storage</Badge>
+            <Badge tone="success">Zero Ads · Zero Watermarks · Local-First Vault</Badge>
             <h1 className="mt-4 max-w-2xl text-xl sm:text-display font-bold text-text tracking-tight">
-              Scan paper to HD PDF, extract text with OCR, and edit PDFs anywhere.
+              Keep crisp scans, searchable text, and private PDFs in your own vault.
             </h1>
             <p className="mt-3 max-w-xl text-base text-text-muted">
-              A complete clean-room document scanner and PDF productivity suite with unlimited scans, offline-first Android capture, e-signatures, and desktop browser tools—with zero subscriptions or paywalls.
+              Turn paper sheets into watermark-free PDFs, extract text in 41 languages, sign, and lock files locally or on your own backend — permanently ad-free.
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <Link href="/app">

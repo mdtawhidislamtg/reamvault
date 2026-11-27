@@ -3,9 +3,9 @@
 import React, { Suspense, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { CheckCircle2, FileStack, Play } from 'lucide-react';
-import { type JobType } from '@docscanner/shared';
+import { type JobType } from '@reamvault/shared';
 import { AppShell, ScreenSkeleton } from '@/components/app/app-shell';
-import { useDocScanner } from '@/components/app/store-provider';
+import { useReamVault } from '@/components/app/store-provider';
 import { Badge, Button, Input, Toast } from '@/components/ui';
 
 const PDF_JOB_CATALOG: Array<{ id: JobType; label: string; outExt: string }> = [
@@ -30,7 +30,7 @@ const PDF_JOB_CATALOG: Array<{ id: JobType; label: string; outExt: string }> = [
 function PdfToolsInner() {
   const router = useRouter();
   const params = useSearchParams();
-  const { snapshot, store } = useDocScanner();
+  const { snapshot, store } = useReamVault();
   const initialTool = (params.get('tool') as JobType) || 'merge_pdf';
 
   const activeDocs = store.listDocuments({ trashed: false });
@@ -53,7 +53,7 @@ function PdfToolsInner() {
       .filter((d) => selectedDocIds.includes(d.id))
       .map((d) => d.title)
       .join(' + ');
-    const outName = `DocScanner_${spec.id}_${new Date().toISOString().slice(0, 10)}.${spec.outExt}`;
+    const outName = `ReamVault_${spec.id}_${new Date().toISOString().slice(0, 10)}.${spec.outExt}`;
     store.enqueueJob(
       spec.id,
       `${names || 'Uploaded File'} (pages ${pageRange})`,

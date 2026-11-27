@@ -26,7 +26,7 @@ export async function POST(req: NextRequest) {
     id,
     auth.userId,
     parsed.data.name,
-    parsed.data.color_hex ?? '#2f5bea',
+    parsed.data.color_hex ?? '#5b21b6',
     new Date().toISOString(),
   );
   return NextResponse.json({ tag: db.prepare('select * from tags where id = ?').get(id) }, { status: 201 });

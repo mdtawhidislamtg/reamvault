@@ -18,15 +18,15 @@ e2eTest('F08-H1 & F08-E1 PDF merge/split suite & empty doc selection guard', asy
     await page.getByRole('combobox', { name: 'Operation' }).selectOption('split_pdf');
     await page.getByRole('textbox', { name: /Page Range/i }).fill('1-2');
     await runBtn.click();
-    await expect(page.getByRole('status')).toContainText(/DocScanner_split_pdf_/i);
+    await expect(page.getByRole('status')).toContainText(/ReamVault_split_pdf_/i);
 
     await page.getByRole('combobox', { name: 'Operation' }).selectOption('pdf_watermark_remove');
     await runBtn.click();
-    await expect(page.getByRole('status')).toContainText(/DocScanner_pdf_watermark_remove_.*\.png/i);
+    await expect(page.getByRole('status')).toContainText(/ReamVault_pdf_watermark_remove_.*\.png/i);
 
     await page.goto('/app/tools');
     await scanAxe(page, '/app/tools');
-    await expect(page.getByText(/DocScanner_split_pdf_/)).toBeVisible();
+    await expect(page.getByText(/ReamVault_split_pdf_/)).toBeVisible();
   });
 });
 
@@ -57,7 +57,7 @@ e2eTest('F09-H1, F09-E1, F09-E2, F09-N1 encrypted PDF, mismatched password, shar
 
     // Sign in as workspace owner first so Share Link persists in backend SQLite for cross-browser access
     await page.goto('/login');
-    await page.getByLabel('Email address').fill('workspace@docscanner.local');
+    await page.getByLabel('Email address').fill('workspace@reamvault.local');
     await page.getByRole('textbox', { name: 'Password', exact: true }).fill('demo-password-123');
     await page.getByRole('button', { name: 'Sign In to Dashboard' }).click();
     await page.waitForURL('**/dashboard');
@@ -101,7 +101,7 @@ e2eTest('F09-H1, F09-E1, F09-E2, F09-N1 encrypted PDF, mismatched password, shar
 e2eTest('F09-E3 expired share link returns 410 and renders Share link expired state cleanly', async () => {
   await withAppPage({ allowHttp4xxConsole: true }, async ({ page }) => {
     await page.goto('/login');
-    await page.getByLabel('Email address').fill('workspace@docscanner.local');
+    await page.getByLabel('Email address').fill('workspace@reamvault.local');
     await page.getByRole('textbox', { name: 'Password', exact: true }).fill('demo-password-123');
     await page.getByRole('button', { name: 'Sign In to Dashboard' }).click();
     await page.waitForURL('**/dashboard');

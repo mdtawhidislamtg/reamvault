@@ -1,5 +1,5 @@
 {
-  "name": "@docscanner/mobile",
+  "name": "@reamvault/mobile",
   "version": "0.1.0",
   "private": true,
   "main": "index.ts",
@@ -9,7 +9,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@docscanner/shared": "workspace:*",
+    "@reamvault/shared": "workspace:*",
     "expo": "~52.0.0",
     "expo-camera": "~16.0.0",
     "expo-document-picker": "~13.0.0",

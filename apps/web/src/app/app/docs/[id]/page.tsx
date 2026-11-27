@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { AppShell } from '@/components/app/app-shell';
 import { ProtectedDocumentGate } from '@/components/app/protected-doc-gate';
-import { useDocScanner } from '@/components/app/store-provider';
+import { useReamVault } from '@/components/app/store-provider';
 import {
   Badge,
   BottomActionToolbar,
@@ -31,7 +31,7 @@ import {
 export default function DocumentDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const router = useRouter();
-  const { snapshot, store } = useDocScanner();
+  const { snapshot, store } = useReamVault();
   const doc = store.getDocument(id);
   const pages = store.getPagesForDocument(id);
 

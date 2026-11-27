@@ -13,7 +13,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { Badge, Button, EmptyState, IconButton, Toast, TopAppBar } from '@/components/ui';
-import { useDocScanner } from '@/components/app/store-provider';
+import { useReamVault } from '@/components/app/store-provider';
 
 const CAPTURE_MODES = [
   { id: 'single', label: 'Single' },
@@ -78,7 +78,7 @@ function renderSpecimenCanvasDataUrl(mode: string, index: number, timestampText:
 /** S10: Full Camera Capture Viewfinder supporting all modes, batch queue, and permission fallback. */
 export default function CameraCapturePage() {
   const router = useRouter();
-  const { snapshot, store, previewState } = useDocScanner();
+  const { snapshot, store, previewState } = useReamVault();
   const videoRef = useRef<HTMLVideoElement>(null);
   const [mode, setMode] = useState<string>('single');
   const [flashOn, setFlashOn] = useState(false);

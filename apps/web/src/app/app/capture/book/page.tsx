@@ -4,13 +4,13 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { BookOpen, Camera, Check } from 'lucide-react';
 import { AppShell } from '@/components/app/app-shell';
-import { useDocScanner } from '@/components/app/store-provider';
+import { useReamVault } from '@/components/app/store-provider';
 import { Badge, Button, Toast } from '@/components/ui';
 
 /** S12: Book Scan Dual-Page A/B Split, Spine Flattening & Auto Page-Turn Capture. */
 export default function BookScanPage() {
   const router = useRouter();
-  const { snapshot, store } = useDocScanner();
+  const { snapshot, store } = useReamVault();
   const [spreads, setSpreads] = useState(0);
   const [autoPageTurn, setAutoPageTurn] = useState(false);
   const [dewarpSpine, setDewarpSpine] = useState(true);

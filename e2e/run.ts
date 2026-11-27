@@ -6,7 +6,7 @@ import { join } from 'node:path';
 
 const REPO_ROOT = '/root/doc-scanner-replica';
 const WEB_DIR = join(REPO_ROOT, 'apps/web');
-const TMP_DIR = await Deno.makeTempDir({ prefix: 'docscanner_e2e_pw_' });
+const TMP_DIR = await Deno.makeTempDir({ prefix: 'reamvault_e2e_pw_' });
 const DB_PATH = join(TMP_DIR, 'e2e.db');
 const UPLOAD_DIR = join(TMP_DIR, 'uploads');
 const PORT = '3106';

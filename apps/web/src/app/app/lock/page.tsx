@@ -4,12 +4,12 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Fingerprint, Lock, ShieldCheck } from 'lucide-react';
 import { Button, PasswordField, Toast } from '@/components/ui';
-import { useDocScanner } from '@/components/app/store-provider';
+import { useReamVault } from '@/components/app/store-provider';
 
 /** S01: App Lock / Splash screen protecting local library with PIN or Biometric unlock. */
 export default function AppLockPage() {
   const router = useRouter();
-  const { snapshot } = useDocScanner();
+  const { snapshot } = useReamVault();
   const [pin, setPin] = useState('');
   const [attempts, setAttempts] = useState(0);
   const [error, setError] = useState<string | null>(null);

@@ -3,8 +3,8 @@
 import React, { use, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, CheckCircle2, Download, ShieldCheck } from 'lucide-react';
-import { buildCleanPdfBytes, type JobType } from '@docscanner/shared';
-import { useDocScanner } from '@/components/app/store-provider';
+import { buildCleanPdfBytes, type JobType } from '@reamvault/shared';
+import { useReamVault } from '@/components/app/store-provider';
 import { Badge, Button, Dropzone, PasswordField, Toast } from '@/components/ui';
 
 const SLUG_META: Record<string, { title: string; jobType: JobType; ext: string; desc: string }> = {
@@ -31,7 +31,7 @@ const SLUG_META: Record<string, { title: string; jobType: JobType; ext: string; 
 /** S30: Web Online PDF Tool Workspace (/tools/[slug]). */
 export default function WebOnlinePdfToolPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = use(params);
-  const { snapshot, store } = useDocScanner();
+  const { snapshot, store } = useReamVault();
   const meta = SLUG_META[slug] ?? {
     title: slug.replace(/-/g, ' ').toUpperCase(),
     jobType: 'merge_pdf' as JobType,
@@ -73,7 +73,7 @@ export default function WebOnlinePdfToolPage({ params }: { params: Promise<{ slu
               title: meta.title,
               lines: [
                 `Processed inputs: ${files.join(', ') || 'Workspace file'}`,
-                'Exported free & watermark-free via DocScanner Worker.',
+                'Exported free & watermark-free via ReamVault Worker.',
               ],
             },
           ],

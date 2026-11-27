@@ -4,13 +4,13 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Search } from 'lucide-react';
 import { AppShell } from '@/components/app/app-shell';
-import { useDocScanner } from '@/components/app/store-provider';
+import { useReamVault } from '@/components/app/store-provider';
 import { Badge, DocumentCard, EmptyState, SearchInput, TagPicker } from '@/components/ui';
 
 /** S05: Smart Combined Search (Title, Tags, OCR Full Text, Doc Type) & Tag CRUD Manager. */
 export default function SearchAndTagsPage() {
   const router = useRouter();
-  const { snapshot, store, previewState } = useDocScanner();
+  const { snapshot, store, previewState } = useReamVault();
   const [query, setQuery] = useState('');
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [docTypeFilter, setDocTypeFilter] = useState<string>('all');

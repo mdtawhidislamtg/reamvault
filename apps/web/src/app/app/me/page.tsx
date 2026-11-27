@@ -4,15 +4,15 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { HardDrive, HelpCircle, Lock, LogOut, Monitor, RefreshCw, Shield, Trash2, UserX } from 'lucide-react';
-import { FILTER_PRESETS, type FilterMode, type PageSize } from '@docscanner/shared';
+import { FILTER_PRESETS, type FilterMode, type PageSize } from '@reamvault/shared';
 import { AppShell } from '@/components/app/app-shell';
-import { useDocScanner } from '@/components/app/store-provider';
+import { useReamVault } from '@/components/app/store-provider';
 import { Badge, Button, Input, Modal, Toast } from '@/components/ui';
 
 /** S08: Me / Profile, Sync Settings, Scan Defaults, App Lock, Sign Out Everywhere & Account Deletion. */
 export default function MeAndSettingsPage() {
   const router = useRouter();
-  const { snapshot, store, resetWorkspace } = useDocScanner();
+  const { snapshot, store, resetWorkspace } = useReamVault();
   const user = snapshot.user;
   const prefs = user.preferences;
 

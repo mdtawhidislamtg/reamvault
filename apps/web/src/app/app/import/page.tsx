@@ -4,13 +4,13 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, FileText, Image as ImageIcon } from 'lucide-react';
 import { AppShell } from '@/components/app/app-shell';
-import { useDocScanner } from '@/components/app/store-provider';
+import { useReamVault } from '@/components/app/store-provider';
 import { Badge, Button, Dropzone, Input, Toast } from '@/components/ui';
 
 /** S13: Gallery Image & PDF/Office Import Queue. */
 export default function ImportQueuePage() {
   const router = useRouter();
-  const { store, snapshot } = useDocScanner();
+  const { store, snapshot } = useReamVault();
   const [title, setTitle] = useState(`Imported_${new Date().toISOString().slice(0, 10)}`);
   const [queuedFiles, setQueuedFiles] = useState<Array<{ name: string; size: number; dataUrl: string; isPdf: boolean }>>([]);
   const [error, setError] = useState<string | null>(null);

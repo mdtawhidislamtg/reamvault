@@ -19,7 +19,7 @@ export default function PrivacyPolicyPage() {
           Privacy Policy & Data Processors
         </h1>
         <p className="text-sm text-text-muted">
-          DocScanner Suite stores your scans, PDFs, OCR text, and signatures in your own database and object storage bucket with zero third-party ad networks or telemetry trackers.
+          ReamVault stores your scans, PDFs, OCR text, and signatures in your own database and storage bucket — with zero ad networks, zero tracking SDKs, and zero telemetry.
         </p>
       </div>
 

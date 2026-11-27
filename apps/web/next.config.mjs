@@ -1,6 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  transpilePackages: ['@docscanner/shared'],
+  transpilePackages: ['@reamvault/shared'],
   images: {
     unoptimized: true,
   },

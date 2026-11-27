@@ -43,7 +43,7 @@ class Client:
 
 
 def main():
-    tmp_dir = tempfile.mkdtemp(prefix="docscanner_be_")
+    tmp_dir = tempfile.mkdtemp(prefix="reamvault_be_")
     db_path = os.path.join(tmp_dir, "test.db")
     up_dir = os.path.join(tmp_dir, "uploads")
     env = dict(
@@ -180,7 +180,7 @@ def main():
 
         # F08-N1: storage upload MIME + >40 MB Office limit + 0-byte guards
         def multipart_post(client, filename: str, mime: str, content: bytes):
-            boundary = "----DocScannerBoundary7d9e"
+            boundary = "----ReamVaultBoundary7d9e"
             head = (
                 f"--{boundary}\r\n"
                 f'Content-Disposition: form-data; name="file"; filename="{filename}"\r\n'

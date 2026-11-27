@@ -77,7 +77,7 @@ e2eTest('F16-H1 & F16-N1 Web login (real /api/auth/login), invalid password erro
     await page.goto('/login');
     await scanAxe(page, '/login');
 
-    await page.getByLabel('Email address').fill('workspace@docscanner.local');
+    await page.getByLabel('Email address').fill('workspace@reamvault.local');
     await page.getByRole('textbox', { name: 'Password', exact: true }).fill('wrong-password');
     await page.getByRole('button', { name: 'Sign In to Dashboard' }).click();
     await expect(page.getByRole('alert').filter({ hasText: /Invalid email or password|Authentication/i })).toBeVisible();
@@ -107,7 +107,7 @@ e2eTest('F16-H1 & F16-N1 Web login (real /api/auth/login), invalid password erro
 e2eTest('F16-E1 Multi-context Active Sessions UI lists and revokes second device session', async () => {
   await withAppPage(async ({ browser, page }) => {
     await page.goto('/login');
-    await page.getByLabel('Email address').fill('workspace@docscanner.local');
+    await page.getByLabel('Email address').fill('workspace@reamvault.local');
     await page.getByRole('textbox', { name: 'Password', exact: true }).fill('demo-password-123');
     await page.getByRole('button', { name: 'Sign In to Dashboard' }).click();
     await page.waitForURL('**/dashboard');
@@ -116,7 +116,7 @@ e2eTest('F16-E1 Multi-context Active Sessions UI lists and revokes second device
     try {
       const secondPage = await secondCtx.newPage();
       await secondPage.goto('/login');
-      await secondPage.getByLabel('Email address').fill('workspace@docscanner.local');
+      await secondPage.getByLabel('Email address').fill('workspace@reamvault.local');
       await secondPage.getByRole('textbox', { name: 'Password', exact: true }).fill('demo-password-123');
       await secondPage.getByRole('button', { name: 'Sign In to Dashboard' }).click();
       await secondPage.waitForURL('**/dashboard');

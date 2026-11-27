@@ -10,7 +10,7 @@ let cachedPath: string | null = null;
 function resolveDbPath(): string {
   const envPath = process.env.LOCAL_DB_PATH;
   if (envPath === ':memory:') return ':memory:';
-  return path.resolve(process.cwd(), envPath || './data/docscanner.db');
+  return path.resolve(process.cwd(), envPath || './data/reamvault.db');
 }
 
 export function getDb(): DatabaseSync {
@@ -189,7 +189,7 @@ export function migrateSqlite(db: DatabaseSync): void {
       id text primary key,
       user_id text not null references users(id) on delete cascade,
       name text not null,
-      color_hex text not null default '#2f5bea',
+      color_hex text not null default '#5b21b6',
       created_at text not null,
       unique (user_id, name)
     );
@@ -266,7 +266,7 @@ export function migrateSqlite(db: DatabaseSync): void {
       provider text not null,
       encrypted_tokens text not null,
       auto_upload_enabled integer not null default 0,
-      target_folder_path text not null default '/DocScanner',
+      target_folder_path text not null default '/ReamVault',
       last_synced_at text,
       created_at text not null,
       unique (user_id, provider)
@@ -345,10 +345,10 @@ export function seedDatabaseIfEmpty(db: DatabaseSync): void {
      values (?, ?, ?, 1, ?, ?, ?, ?, 0, ?, ?, ?)`,
   ).run(
     ownerId,
-    'workspace@docscanner.local',
+    'workspace@reamvault.local',
     hashSecret('demo-password-123'),
     'Alex Rivera',
-    'alex.rivera@docscanner.local',
+    'alex.rivera@reamvault.local',
     1940000,
     prefs,
     hashSecret('2468'),
@@ -416,7 +416,7 @@ export function seedDatabaseIfEmpty(db: DatabaseSync): void {
     'tag-contracts',
     ownerId,
     'Contracts',
-    '#2f5bea',
+    '#5b21b6',
     now,
   );
   db.prepare(`insert into document_tags (document_id, tag_id, user_id) values (?, ?, ?)`).run(

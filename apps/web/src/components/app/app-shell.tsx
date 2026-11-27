@@ -22,7 +22,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { Badge, BottomNavigationBar, Button, EmptyState, Toast, TopAppBar, type PrimaryTab } from '@/components/ui';
-import { useDocScanner } from './store-provider';
+import { useReamVault } from './store-provider';
 
 const NAV_ITEMS = [
   { href: '/app', label: 'Home', icon: Home },
@@ -75,7 +75,7 @@ export function AppShell({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { snapshot, offline, setOffline, previewState, setPreviewState, store } = useDocScanner();
+  const { snapshot, offline, setOffline, previewState, setPreviewState, store } = useReamVault();
   const pendingCount = snapshot.syncQueue.filter((s) => s.state === 'pending').length;
 
   const handleTabSelect = (tab: PrimaryTab) => {
@@ -91,7 +91,7 @@ export function AppShell({
       <aside className="hidden lg:flex w-sidebar shrink-0 flex-col border-r border-border bg-surface p-4 gap-4">
         <div className="flex items-center justify-between px-2">
           <Link href="/app" className="text-base font-bold text-text tracking-tight">
-            DocScanner Suite
+            ReamVault
           </Link>
           <Badge tone="success">Free</Badge>
         </div>

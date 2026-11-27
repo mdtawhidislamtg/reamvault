@@ -3,13 +3,13 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Lock } from 'lucide-react';
-import type { DocumentRecord } from '@docscanner/shared';
+import type { DocumentRecord } from '@reamvault/shared';
 import { AppShell } from '@/components/app/app-shell';
 import { Button, PasswordField } from '@/components/ui';
 
 export function markDocumentUnlockedInSession(docId: string): void {
   try {
-    window.sessionStorage.setItem(`docscanner_unlocked_${docId}`, '1');
+    window.sessionStorage.setItem(`reamvault_unlocked_${docId}`, '1');
   } catch {
     // ignore storage limits
   }
@@ -27,7 +27,7 @@ export function ProtectedDocumentGate({
   children: React.ReactNode;
 }) {
   const router = useRouter();
-  const storageKey = doc ? `docscanner_unlocked_${doc.id}` : '';
+  const storageKey = doc ? `reamvault_unlocked_${doc.id}` : '';
   const [unlocked, setUnlocked] = useState(!doc?.is_password_protected);
   const [pwdAttempt, setPwdAttempt] = useState('');
   const [pwdError, setPwdError] = useState<string | null>(null);

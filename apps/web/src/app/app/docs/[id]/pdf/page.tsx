@@ -3,17 +3,17 @@
 import React, { use, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Download, Lock, Printer, ShieldCheck } from 'lucide-react';
-import { type Orientation, type PageSize } from '@docscanner/shared';
+import { type Orientation, type PageSize } from '@reamvault/shared';
 import { AppShell } from '@/components/app/app-shell';
 import { markDocumentUnlockedInSession, ProtectedDocumentGate } from '@/components/app/protected-doc-gate';
-import { useDocScanner } from '@/components/app/store-provider';
+import { useReamVault } from '@/components/app/store-provider';
 import { Badge, Button, Modal, PasswordField, Toast } from '@/components/ui';
 
 /** S22: Watermark-Free HD PDF Preview, Compression, Ghostscript Encryption & Download. */
 export default function PdfPreviewPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const router = useRouter();
-  const { store } = useDocScanner();
+  const { store } = useReamVault();
   const doc = store.getDocument(id);
   const pages = store.getPagesForDocument(id);
 
@@ -69,7 +69,7 @@ export default function PdfPreviewPage({ params }: { params: Promise<{ id: strin
           title: `${doc.title} — Page ${idx + 1}`,
           lines: ocr
             ? ocr.raw_text.split('\n')
-            : [`Filter: ${pg.filter_mode} | ${pg.width_px}x${pg.height_px}px`, 'Exported watermark-free by DocScanner Suite.'],
+            : [`Filter: ${pg.filter_mode} | ${pg.width_px}x${pg.height_px}px`, 'Exported watermark-free by ReamVault.'],
         };
       });
 

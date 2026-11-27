@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "DocScanner Suite",
-    "slug": "docscanner-suite",
+    "name": "ReamVault",
+    "slug": "reamvault",
     "version": "1.0.0",
     "orientation": "portrait",
     "android": {
-      "package": "local.docscanner.suite",
+      "package": "app.reamvault.suite",
       "permissions": [
         "CAMERA",
         "READ_MEDIA_IMAGES",

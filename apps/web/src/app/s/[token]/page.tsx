@@ -3,8 +3,8 @@
 import React, { use, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Download, Lock, ShieldAlert } from 'lucide-react';
-import { buildCleanPdfBytes, type PdfSettings } from '@docscanner/shared';
-import { useDocScanner } from '@/components/app/store-provider';
+import { buildCleanPdfBytes, type PdfSettings } from '@reamvault/shared';
+import { useReamVault } from '@/components/app/store-provider';
 import { Badge, Button, EmptyState, PasswordField } from '@/components/ui';
 
 interface SharedDocView {
@@ -21,7 +21,7 @@ interface SharedPageView {
 /** Public Share-Link Viewer supporting backend share_links, access password, and expiration validation (F09). */
 export default function PublicShareLinkPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = use(params);
-  const { snapshot, store } = useDocScanner();
+  const { snapshot, store } = useReamVault();
   const localLink = snapshot.shareLinks.find((l) => l.token === token);
   const localDoc = localLink ? store.getDocument(localLink.document_id) : undefined;
   const localPages = localDoc ? store.getPagesForDocument(localDoc.id) : [];
@@ -115,7 +115,7 @@ export default function PublicShareLinkPage({ params }: { params: Promise<{ toke
             icon={<ShieldAlert className="h-5 w-5" aria-hidden="true" />}
             title={isExpired ? 'Share link expired' : 'Share link unavailable'}
             description="This document link has expired or was revoked by its owner."
-            actionLabel="Go to DocScanner Home"
+            actionLabel="Open ReamVault"
             onAction={() => { window.location.href = '/'; }}
           />
         </div>
@@ -203,7 +203,7 @@ export default function PublicShareLinkPage({ params }: { params: Promise<{ toke
       show_page_numbers: true,
     };
     const bytes = buildCleanPdfBytes(
-      pages.map((_, i) => ({ title: `${doc.title} · Page ${i + 1}`, lines: ['Shared via DocScanner Suite'] })),
+      pages.map((_, i) => ({ title: `${doc.title} · Page ${i + 1}`, lines: ['Shared via ReamVault'] })),
       settings,
       doc.title,
     );
@@ -230,7 +230,7 @@ export default function PublicShareLinkPage({ params }: { params: Promise<{ toke
             </Button>
           )}
           <Link href="/">
-            <Button variant="ghost" size="sm">DocScanner</Button>
+            <Button variant="ghost" size="sm">ReamVault</Button>
           </Link>
         </div>
       </div>

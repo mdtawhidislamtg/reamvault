@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { buildCleanPdfBytes, type PdfSettings } from '@docscanner/shared';
+import { buildCleanPdfBytes, type PdfSettings } from '@reamvault/shared';
 import { runPythonWorker } from '@/server/jobs';
 
 const MIME_BY_FORMAT: Record<string, string> = {
@@ -25,7 +25,7 @@ export async function POST(req: NextRequest) {
     };
 
     const format = body.output_format && MIME_BY_FORMAT[body.output_format] ? body.output_format : 'pdf';
-    const docTitle = body.title ?? 'DocScanner Export';
+    const docTitle = body.title ?? 'ReamVault Export';
     const safePages = body.pages ?? [{ title: docTitle, lines: ['Generated watermark-free at full resolution.'] }];
     const flatLines = safePages.flatMap((p) => [p.title, ...p.lines]).filter(Boolean);
     const settings: PdfSettings = body.pdf_settings ?? {

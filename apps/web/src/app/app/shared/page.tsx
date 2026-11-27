@@ -3,15 +3,15 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { UserPlus, Users } from 'lucide-react';
-import { type MemberRole } from '@docscanner/shared';
+import { type MemberRole } from '@reamvault/shared';
 import { AppShell } from '@/components/app/app-shell';
-import { useDocScanner } from '@/components/app/store-provider';
+import { useReamVault } from '@/components/app/store-provider';
 import { Badge, Button, DocumentCard, EmptyState, Input, Toast } from '@/components/ui';
 
 /** S06: Shared With Me & Team Collaboration Hub (Viewer / Commenter / Editor roles). */
 export default function SharedCollaborationPage() {
   const router = useRouter();
-  const { snapshot, store, previewState } = useDocScanner();
+  const { snapshot, store, previewState } = useReamVault();
   const [inviteEmail, setInviteEmail] = useState('');
   const [role, setRole] = useState<MemberRole>('commenter');
   const [docId, setDocId] = useState(snapshot.documents[0]?.id ?? '');

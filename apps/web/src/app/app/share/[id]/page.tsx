@@ -5,14 +5,14 @@ import { useRouter } from 'next/navigation';
 import { Cloud, Copy, FileSpreadsheet, FileText, Image as ImageIcon, Link2, Mail, Printer } from 'lucide-react';
 import { AppShell } from '@/components/app/app-shell';
 import { ProtectedDocumentGate } from '@/components/app/protected-doc-gate';
-import { useDocScanner } from '@/components/app/store-provider';
+import { useReamVault } from '@/components/app/store-provider';
 import { Badge, Button, Input, PasswordField, Toast } from '@/components/ui';
 
 /** S24: Share & Export Sheet (Formats, Email to Myself, Expiring Link, Cloud Drives, Print). */
 export default function ShareExportPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const router = useRouter();
-  const { snapshot, store } = useDocScanner();
+  const { snapshot, store } = useReamVault();
   const doc = store.getDocument(id);
 
   const [linkPwd, setLinkPwd] = useState('');

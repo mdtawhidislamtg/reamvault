@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Eraser, Highlighter, PenTool, Shield, StickyNote, Trash2, Type } from 'lucide-react';
 import { AppShell, ScreenSkeleton } from '@/components/app/app-shell';
 import { ProtectedDocumentGate } from '@/components/app/protected-doc-gate';
-import { useDocScanner } from '@/components/app/store-provider';
+import { useReamVault } from '@/components/app/store-provider';
 import { Badge, Button, Input, SliderControl, Toast } from '@/components/ui';
 
 type MarkupTool = 'brush' | 'highlight' | 'redact' | 'text_box' | 'note' | 'watermark' | 'anti_theft' | 'ai_erase';
@@ -13,7 +13,7 @@ type MarkupTool = 'brush' | 'highlight' | 'redact' | 'text_box' | 'note' | 'wate
 function MarkupInner({ docId }: { docId: string }) {
   const router = useRouter();
   const params = useSearchParams();
-  const { snapshot, store } = useDocScanner();
+  const { snapshot, store } = useReamVault();
   const doc = store.getDocument(docId);
   const pages = store.getPagesForDocument(docId);
   const pageId = params.get('pageId') ?? pages[0]?.id;
@@ -48,7 +48,7 @@ function MarkupInner({ docId }: { docId: string }) {
           ? '#0f172a'
           : tool === 'ai_erase'
             ? '#ffffff'
-            : '#2f5bea';
+            : '#5b21b6';
     setDrawing(true);
   };
 

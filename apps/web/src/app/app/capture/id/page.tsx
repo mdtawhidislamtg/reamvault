@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Camera, Check, CreditCard, Shield } from 'lucide-react';
 import { AppShell } from '@/components/app/app-shell';
-import { useDocScanner } from '@/components/app/store-provider';
+import { useReamVault } from '@/components/app/store-provider';
 import { Badge, Button, Input, Toast } from '@/components/ui';
 
 const ID_TEMPLATES = [
@@ -17,7 +17,7 @@ const ID_TEMPLATES = [
 /** S11: ID Card & Passport Guided 2-Sided Capture onto Single A4 Page. */
 export default function IdCardCapturePage() {
   const router = useRouter();
-  const { snapshot, store } = useDocScanner();
+  const { snapshot, store } = useReamVault();
   const [template, setTemplate] = useState<string>('id_card');
   const [frontCaptured, setFrontCaptured] = useState(false);
   const [backCaptured, setBackCaptured] = useState(false);

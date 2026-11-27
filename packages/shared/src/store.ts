@@ -35,7 +35,7 @@ function makeId(prefix: string): string {
  * Clean-room local/fake Data Layer matching the exact signatures of /api/* in replica/architecture.md.
  * Swapped cleanly for Supabase/Postgres API calls in /replica-backend without changing UI code.
  */
-export class DocScannerStore {
+export class ReamVaultStore {
   private state: AppSeedBundle;
   private listeners = new Set<() => void>();
 
@@ -106,7 +106,7 @@ export class DocScannerStore {
     return this.state.tags;
   }
 
-  createTag(name: string, colorHex = '#2f5bea'): Tag {
+  createTag(name: string, colorHex = '#5b21b6'): Tag {
     const trimmed = name.trim();
     if (!trimmed) throw new Error('Tag name cannot be empty');
     const existing = this.state.tags.find((t) => t.name.toLowerCase() === trimmed.toLowerCase());
@@ -538,4 +538,4 @@ export class DocScannerStore {
   }
 }
 
-export const defaultDocScannerStore = new DocScannerStore();
+export const defaultReamVaultStore = new ReamVaultStore();

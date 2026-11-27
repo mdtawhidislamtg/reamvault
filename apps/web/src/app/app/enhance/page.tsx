@@ -3,15 +3,15 @@
 import React, { Suspense, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Check, Sparkles } from 'lucide-react';
-import { buildPreviewFilterCss, FILTER_PRESETS, type FilterMode } from '@docscanner/shared';
+import { buildPreviewFilterCss, FILTER_PRESETS, type FilterMode } from '@reamvault/shared';
 import { AppShell, ScreenSkeleton } from '@/components/app/app-shell';
-import { useDocScanner } from '@/components/app/store-provider';
+import { useReamVault } from '@/components/app/store-provider';
 import { Badge, Button, FilterCarousel, SliderControl, Toast } from '@/components/ui';
 
 function EnhanceInner() {
   const router = useRouter();
   const params = useSearchParams();
-  const { snapshot, store } = useDocScanner();
+  const { snapshot, store } = useReamVault();
   const docId = params.get('docId') ?? snapshot.documents[0]?.id;
   const pages = useMemo(() => (docId ? store.getPagesForDocument(docId) : []), [docId, store, snapshot.pages]);
   const firstPage = pages[0];

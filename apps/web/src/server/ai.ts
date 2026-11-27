@@ -13,9 +13,9 @@ export function stripRasterImageBase64(val?: string | null): string | null {
 
 /** Render title/lines cleanly into a multi-line raster PNG using the Python worker + Ghostscript. */
 export async function renderTextAsPngBase64(title: string, lines: string[]): Promise<string> {
-  const safeLines = lines.length ? lines.slice(0, 40) : ['DocScanner Worker Render'];
+  const safeLines = lines.length ? lines.slice(0, 40) : ['ReamVault Worker Render'];
   const pdf = await runPythonWorkerJson<{ base64: string; size: number }>('office_to_pdf', {
-    title: title || 'DocScanner',
+    title: title || 'ReamVault',
     lines: safeLines,
   });
   const png = await runPythonWorkerJson<{ base64: string; size: number }>('pdf_to_long_image', {

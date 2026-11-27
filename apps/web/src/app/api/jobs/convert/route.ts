@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { buildCleanPdfBytes } from '@docscanner/shared';
+import { buildCleanPdfBytes } from '@reamvault/shared';
 import { getDb, newId } from '@/server/db';
 import { authorizeDocument, getAuthenticatedUser } from '@/server/auth';
 import { renderTextAsPngBase64, stripRasterImageBase64 } from '@/server/ai';
@@ -34,7 +34,7 @@ const IMAGE_CLEANUP_WORKER_MAP: Partial<Record<string, WorkerCommand>> = {
 
 function buildSlideBlocks(title: string, paragraphs: string[]): string[][] {
   const lines = paragraphs.map((s) => s.trim()).filter(Boolean);
-  if (!lines.length) return [[title || 'Document Overview', 'Exported cleanly by DocScanner Worker.']];
+  if (!lines.length) return [[title || 'Document Overview', 'Exported cleanly by ReamVault Worker.']];
   const slides: string[][] = [];
   for (let i = 0; i < lines.length && slides.length < 10; i += 5) {
     slides.push(lines.slice(i, i + 5));
@@ -94,7 +94,7 @@ export async function POST(req: NextRequest) {
       ? [parsed.data.document_id]
       : [];
 
-  let docTitle = 'DocScanner_Output';
+  let docTitle = 'ReamVault_Output';
   const ocrParagraphs: string[] = [];
   for (const did of targetDocIds) {
     const access = authorizeDocument(db, auth.userId, did, 'viewer');
@@ -118,7 +118,7 @@ export async function POST(req: NextRequest) {
   let outputBytes: Uint8Array;
   const basePdf = Buffer.from(
     buildCleanPdfBytes(
-      [{ title: docTitle, lines: ocrParagraphs.length ? ocrParagraphs : ['Generated cleanly by DocScanner Suite.'] }],
+      [{ title: docTitle, lines: ocrParagraphs.length ? ocrParagraphs : ['Generated cleanly by ReamVault.'] }],
       { page_size: 'A4', orientation: 'portrait', margin_mm: 10, show_page_numbers: true },
       docTitle,
     ),
@@ -128,7 +128,7 @@ export async function POST(req: NextRequest) {
   if (outExt === 'docx') {
     const res = await runWorkerWithRetries(db, jobId, auth.userId, 'docx', {
       title: docTitle,
-      paragraphs: ocrParagraphs.length ? ocrParagraphs : ['Exported cleanly by DocScanner Worker.'],
+      paragraphs: ocrParagraphs.length ? ocrParagraphs : ['Exported cleanly by ReamVault Worker.'],
     });
     outputBytes = Buffer.from(res.base64, 'base64');
   } else if (outExt === 'xlsx') {

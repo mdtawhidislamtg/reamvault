@@ -5,13 +5,13 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Check, PenTool, Stamp, Upload } from 'lucide-react';
 import { AppShell, ScreenSkeleton } from '@/components/app/app-shell';
 import { ProtectedDocumentGate } from '@/components/app/protected-doc-gate';
-import { useDocScanner } from '@/components/app/store-provider';
+import { useReamVault } from '@/components/app/store-provider';
 import { Badge, Button, Input, InteractiveTransformBox, Toast } from '@/components/ui';
 
 function SignInner({ docId }: { docId: string }) {
   const router = useRouter();
   const params = useSearchParams();
-  const { snapshot, store } = useDocScanner();
+  const { snapshot, store } = useReamVault();
   const doc = store.getDocument(docId);
   const pages = store.getPagesForDocument(docId);
   const pageId = params.get('pageId') ?? pages[0]?.id;

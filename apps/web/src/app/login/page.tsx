@@ -5,12 +5,12 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Mail, QrCode, ShieldCheck } from 'lucide-react';
 import { Badge, Button, Input, PasswordField, Toast } from '@/components/ui';
-import { useDocScanner } from '@/components/app/store-provider';
+import { useReamVault } from '@/components/app/store-provider';
 
 /** S27: Web Sign-In, Sign-Up, Magic Link & Password Reset backed by /api/auth/*. */
 export default function WebLoginPage() {
   const router = useRouter();
-  const { snapshot, store } = useDocScanner();
+  const { snapshot, store } = useReamVault();
   const [mode, setMode] = useState<'signin' | 'signup' | 'magic'>('signin');
   const [email, setEmail] = useState(snapshot.user.email);
   const [password, setPassword] = useState('');
@@ -78,14 +78,14 @@ export default function WebLoginPage() {
             <ShieldCheck className="h-5 w-5 text-accent-text" aria-hidden="true" />
             <h1 className="text-lg font-bold">
               {mode === 'signin'
-                ? 'Sign in to DocScanner Web'
+                ? 'Sign in to ReamVault'
                 : mode === 'signup'
-                  ? 'Create Workspace Account'
+                  ? 'Create Vault Account'
                   : 'Sign In via Magic Link'}
             </h1>
           </div>
           <p className="text-sm text-text-muted">
-            Demo account: workspace@docscanner.local / demo-password-123
+            Demo account: workspace@reamvault.local / demo-password-123
           </p>
         </div>
 

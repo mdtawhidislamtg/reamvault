@@ -15,7 +15,7 @@ import {
   Upload,
 } from 'lucide-react';
 import { AppShell } from '@/components/app/app-shell';
-import { useDocScanner } from '@/components/app/store-provider';
+import { useReamVault } from '@/components/app/store-provider';
 import { Badge, Button, DocumentCard, EmptyState, SearchInput } from '@/components/ui';
 
 const QUICK_TILES = [
@@ -32,7 +32,7 @@ const QUICK_TILES = [
 /** S03: Home Dashboard showing search bar, quick-action tiles, and recent documents. */
 export default function MobileHomePage() {
   const router = useRouter();
-  const { snapshot, store, previewState } = useDocScanner();
+  const { snapshot, store, previewState } = useReamVault();
   const [query, setQuery] = useState('');
 
   const activeDocs = previewState === 'empty'
@@ -98,11 +98,11 @@ export default function MobileHomePage() {
           {activeDocs.length === 0 ? (
             <EmptyState
               icon={<FileText className="h-5 w-5" aria-hidden="true" />}
-              title={query ? 'No matching documents' : 'No scanned documents yet'}
+              title={query ? 'No matching documents' : 'Your vault is ready'}
               description={
                 query
-                  ? 'Try clearing filters or searching another OCR keyword.'
-                  : 'Tap Scan to capture paper documents, receipts, IDs, or import existing PDFs.'
+                  ? 'Clear filters or search another OCR keyword.'
+                  : 'Tap Scan to turn paper pages, receipts, or IDs into private PDFs.'
               }
               actionLabel={query ? 'Clear Search' : 'Scan First Document'}
               onAction={() => (query ? setQuery('') : router.push('/app/capture'))}

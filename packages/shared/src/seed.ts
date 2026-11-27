@@ -65,9 +65,9 @@ export function createSeedBundle(): AppSeedBundle {
 
   const user: UserProfile = {
     id: userId,
-    email: 'workspace@docscanner.local',
+    email: 'workspace@reamvault.local',
     display_name: 'Alex Rivera',
-    default_email_self: 'alex.rivera@docscanner.local',
+    default_email_self: 'alex.rivera@reamvault.local',
     storage_used_bytes: 4_820_400,
     app_lock_enabled: false,
     app_lock_pin: '2468',
@@ -125,7 +125,7 @@ export function createSeedBundle(): AppSeedBundle {
   ];
 
   const tags: Tag[] = [
-    { id: 'tag-contracts', user_id: userId, name: 'Contracts', color_hex: '#2f5bea', created_at: now },
+    { id: 'tag-contracts', user_id: userId, name: 'Contracts', color_hex: '#5b21b6', created_at: now },
     { id: 'tag-tax', user_id: userId, name: 'Tax', color_hex: '#166534', created_at: now },
     { id: 'tag-receipts', user_id: userId, name: 'Receipts', color_hex: '#9a3412', created_at: now },
     { id: 'tag-ids', user_id: userId, name: 'IDs', color_hex: '#555e6a', created_at: now },
@@ -507,7 +507,7 @@ export function createSeedBundle(): AppSeedBundle {
       label: 'Google Drive',
       connected: false,
       auto_upload_enabled: false,
-      target_folder_path: '/DocScanner',
+      target_folder_path: '/ReamVault',
       last_synced_at: null,
     },
     {
@@ -516,7 +516,7 @@ export function createSeedBundle(): AppSeedBundle {
       label: 'Dropbox',
       connected: false,
       auto_upload_enabled: false,
-      target_folder_path: '/Apps/DocScanner',
+      target_folder_path: '/Apps/ReamVault',
       last_synced_at: null,
     },
     {
@@ -525,7 +525,7 @@ export function createSeedBundle(): AppSeedBundle {
       label: 'Microsoft OneDrive',
       connected: false,
       auto_upload_enabled: false,
-      target_folder_path: '/Documents/DocScanner',
+      target_folder_path: '/Documents/ReamVault',
       last_synced_at: null,
     },
     {
@@ -534,7 +534,7 @@ export function createSeedBundle(): AppSeedBundle {
       label: 'Box',
       connected: false,
       auto_upload_enabled: false,
-      target_folder_path: '/DocScanner',
+      target_folder_path: '/ReamVault',
       last_synced_at: null,
     },
     {
@@ -543,7 +543,7 @@ export function createSeedBundle(): AppSeedBundle {
       label: 'Evernote',
       connected: false,
       auto_upload_enabled: false,
-      target_folder_path: 'DocScanner Notebook',
+      target_folder_path: 'ReamVault Notebook',
       last_synced_at: null,
     },
   ];

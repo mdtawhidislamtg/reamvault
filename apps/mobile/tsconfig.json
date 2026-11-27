@@ -6,7 +6,7 @@
     "jsx": "react-native",
     "noEmit": true,
     "paths": {
-      "@docscanner/shared": ["../../packages/shared/src/index.ts"]
+      "@reamvault/shared": ["../../packages/shared/src/index.ts"]
     }
   },
   "include": ["**/*.ts", "**/*.tsx"]

@@ -3,17 +3,17 @@
 import React, { Suspense, use, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Copy, FileText, Languages, ScanText, SlidersHorizontal } from 'lucide-react';
-import { OCR_LANGUAGE_CATALOG, resolveTesseractLangSpec } from '@docscanner/shared';
+import { OCR_LANGUAGE_CATALOG, resolveTesseractLangSpec } from '@reamvault/shared';
 import { AppShell, ScreenSkeleton } from '@/components/app/app-shell';
 import { ProtectedDocumentGate } from '@/components/app/protected-doc-gate';
-import { useDocScanner } from '@/components/app/store-provider';
+import { useReamVault } from '@/components/app/store-provider';
 import { Badge, BottomActionToolbar, Button, Input, SegmentedToggle, Toast } from '@/components/ui';
 import { toRasterPngDataUrl } from '@/lib/raster';
 
 function OcrInner({ docId }: { docId: string }) {
   const router = useRouter();
   const params = useSearchParams();
-  const { store, offline } = useDocScanner();
+  const { store, offline } = useReamVault();
   const doc = store.getDocument(docId);
   const pages = store.getPagesForDocument(docId);
   const pageId = params.get('pageId') ?? pages[0]?.id;

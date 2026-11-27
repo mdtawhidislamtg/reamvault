@@ -498,7 +498,7 @@ def build_xlsx_bytes(sheet_name: str, rows: list[list[str]]) -> bytes:
 
 def build_pptx_bytes(title: str, slide_blocks: list[list[str]]) -> bytes:
     """Generate a valid OpenXML .pptx presentation without proprietary libraries."""
-    blocks = slide_blocks or [[title, "Exported watermark-free by DocScanner Suite"]]
+    blocks = slide_blocks or [[title, "Exported watermark-free by ReamVault"]]
     content_overrides = [
         '<Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/>',
     ]

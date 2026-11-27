@@ -14,7 +14,7 @@ export async function sendTransactionalEmail(
   input: EmailSendInput,
 ): Promise<{ ok: boolean; delivery_mode: 'resend' | 'dev_outbox'; provider_id: string }> {
   const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.EMAIL_FROM || 'DocScanner <no-reply@docscanner.local>';
+  const from = process.env.EMAIL_FROM || 'ReamVault <no-reply@reamvault.local>';
   const now = new Date().toISOString();
 
   if (apiKey) {
@@ -54,25 +54,25 @@ export async function sendTransactionalEmail(
 
 export function buildVerifyEmailTemplate(verifyUrl: string): { subject: string; html: string; text: string } {
   return {
-    subject: 'Verify your DocScanner email address',
-    html: `<p>Welcome to DocScanner Suite.</p><p><a href="${verifyUrl}">Verify email address</a> (valid for 30 minutes).</p>`,
-    text: `Welcome to DocScanner Suite. Verify your email address within 30 minutes: ${verifyUrl}`,
+    subject: 'Verify your ReamVault email address',
+    html: `<p>Welcome to ReamVault.</p><p><a href="${verifyUrl}">Verify email address</a> (valid for 30 minutes).</p>`,
+    text: `Welcome to ReamVault. Verify your email address within 30 minutes: ${verifyUrl}`,
   };
 }
 
 export function buildMagicLinkTemplate(magicUrl: string): { subject: string; html: string; text: string } {
   return {
-    subject: 'Your DocScanner sign-in link',
-    html: `<p>Use this one-time link to sign in:</p><p><a href="${magicUrl}">Sign in to DocScanner</a></p>`,
-    text: `Sign in to DocScanner (valid 30 minutes): ${magicUrl}`,
+    subject: 'Your ReamVault sign-in link',
+    html: `<p>Use this one-time link to sign in:</p><p><a href="${magicUrl}">Sign in to ReamVault</a></p>`,
+    text: `Sign in to ReamVault (valid 30 minutes): ${magicUrl}`,
   };
 }
 
 export function buildResetPasswordTemplate(resetUrl: string): { subject: string; html: string; text: string } {
   return {
-    subject: 'Reset your DocScanner password',
+    subject: 'Reset your ReamVault password',
     html: `<p>Reset your password using the link below:</p><p><a href="${resetUrl}">Reset Password</a></p>`,
-    text: `Reset your DocScanner password (valid 30 minutes): ${resetUrl}`,
+    text: `Reset your ReamVault password (valid 30 minutes): ${resetUrl}`,
   };
 }
 

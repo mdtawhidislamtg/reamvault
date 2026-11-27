@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { execFileSync, spawn } from 'node:child_process';
-import { OCR_LANGUAGE_CATALOG, resolveTesseractLangSpec } from '@docscanner/shared';
+import { OCR_LANGUAGE_CATALOG, resolveTesseractLangSpec } from '@reamvault/shared';
 
 let cachedInstalledLangs: Set<string> | null = null;
 
