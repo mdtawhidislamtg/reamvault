@@ -6,14 +6,14 @@
   },
   "clone": {
     "width": 390,
-    "height": 844
+    "height": 1286
   },
   "compared_at": {
     "width": 333,
     "height": 592
   },
-  "height_delta_pct": 21.8,
-  "score": 31.8,
+  "height_delta_pct": 85.5,
+  "score": 30.5,
   "verdict": "different",
   "regions": [
     {
@@ -21,7 +21,7 @@
       "y": 0,
       "w": 324,
       "h": 592,
-      "cells": 172,
+      "cells": 174,
       "where": "middle centre"
     },
     {
@@ -33,12 +33,12 @@
       "where": "bottom centre"
     },
     {
-      "x": 81,
+      "x": 108,
       "y": 351,
-      "w": 54,
+      "w": 27,
       "h": 27,
-      "cells": 2,
-      "where": "middle left"
+      "cells": 1,
+      "where": "middle centre"
     }
   ],
   "files": {
