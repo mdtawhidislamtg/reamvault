@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="rv_primary">#5B21B6</color>
+    <color name="rv_primary_dark">#4C1D95</color>
+    <color name="rv_bg">#F8FAFC</color>
+    <color name="rv_text">#0F172A</color>
+    <color name="rv_muted">#475569</color>
+</resources>

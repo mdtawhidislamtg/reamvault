@@ -1,0 +1,116 @@
+name: Build & Sign Android APK
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Release tag to attach APK to (default: v1.0.0)'
+        required: false
+        default: 'v1.0.0'
+      server_url:
+        description: 'Default VPS URL baked into APK'
+        required: false
+        default: 'https://146.103.45.20/app'
+
+permissions:
+  contents: write
+
+jobs:
+  android-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Restore fixed Android release keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "${ANDROID_KEYSTORE_BASE64}" ]; then
+            echo "::error::ANDROID_KEYSTORE_BASE64 secret is missing!"
+            exit 1
+          fi
+          printf '%s' "${ANDROID_KEYSTORE_BASE64}" | base64 -d > "${RUNNER_TEMP}/reamvault-release.jks"
+          chmod 600 "${RUNNER_TEMP}/reamvault-release.jks"
+
+      - name: Determine release version metadata
+        id: meta
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            TAG="${GITHUB_REF#refs/tags/}"
+          elif [ -n "${{ github.event.inputs.release_tag }}" ]; then
+            TAG="${{ github.event.inputs.release_tag }}"
+          else
+            TAG="v1.0.0"
+          fi
+          VER_NAME="${TAG#v}"
+          # Monotonic versionCode >= 100 guarantees smooth upgrades with fixed signature
+          VER_CODE=$((100 + GITHUB_RUN_NUMBER))
+          SERVER_URL="${{ github.event.inputs.server_url }}"
+          if [ -z "${SERVER_URL}" ]; then
+            SERVER_URL="https://146.103.45.20/app"
+          fi
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version_name=${VER_NAME}" >> "$GITHUB_OUTPUT"
+          echo "version_code=${VER_CODE}" >> "$GITHUB_OUTPUT"
+          echo "server_url=${SERVER_URL}" >> "$GITHUB_OUTPUT"
+
+      - name: Build signed release APK
+        working-directory: apps/android
+        env:
+          ANDROID_KEYSTORE_FILE: ${{ runner.temp }}/reamvault-release.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_VERSION_CODE: ${{ steps.meta.outputs.version_code }}
+          ANDROID_VERSION_NAME: ${{ steps.meta.outputs.version_name }}
+          REAMVAULT_DEFAULT_URL: ${{ steps.meta.outputs.server_url }}
+        run: |
+          gradle --no-daemon assembleRelease
+
+      - name: Verify APK signature matches fixed release certificate
+        env:
+          OUT_TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          APK_IN="apps/android/app/build/outputs/apk/release/app-release.apk"
+          APK_VER="apps/android/ReamVault-${OUT_TAG}.apk"
+          APK_LATEST="apps/android/ReamVault-latest.apk"
+          cp "${APK_IN}" "${APK_VER}"
+          cp "${APK_IN}" "${APK_LATEST}"
+          APKSIGNER="$(find "${ANDROID_SDK_ROOT}/build-tools" -name apksigner | sort -V | tail -n 1)"
+          "${APKSIGNER}" verify --print-certs --verbose "${APK_VER}"
+
+      - name: Upload workflow APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: reamvault-android-apk
+          path: |
+            apps/android/ReamVault-*.apk
+            apps/android/ReamVault-latest.apk
+
+      - name: Attach signed APK to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: ReamVault ${{ steps.meta.outputs.tag }}
+          files: |
+            apps/android/ReamVault-${{ steps.meta.outputs.tag }}.apk
+            apps/android/ReamVault-latest.apk

@@ -134,8 +134,14 @@ PUBLIC_HOST="${DOMAIN:-${PUBLIC_IP}}"
 APP_URL="https://${PUBLIC_HOST}"
 
 echo "==> [3/7] Configuring runtime environment & secrets in /etc/reamvault/env..."
-mkdir -p "${DATA_DIR}/uploads" /etc/reamvault/tls
+mkdir -p "${DATA_DIR}/uploads" "${DATA_DIR}/downloads" /etc/reamvault/tls
 umask 077
+
+if [ ! -f "${DATA_DIR}/downloads/ReamVault-latest.apk" ]; then
+  curl -fsSL --max-time 25 \
+    "https://github.com/mdtawhidislamtg/reamvault/releases/latest/download/ReamVault-latest.apk" \
+    -o "${DATA_DIR}/downloads/ReamVault-latest.apk" || rm -f "${DATA_DIR}/downloads/ReamVault-latest.apk"
+fi
 
 if [ ! -f /etc/reamvault/env ]; then
   cat > /etc/reamvault/env <<EOF
@@ -204,16 +210,28 @@ if [ -n "${DOMAIN}" ] && [ -n "${PUBLIC_IP}" ]; then
   cat > /etc/caddy/Caddyfile <<EOF
 ${DOMAIN} {
   encode gzip zstd
-  reverse_proxy 127.0.0.1:${APP_PORT} {
-    header_up X-Forwarded-Proto https
+  handle_path /downloads/* {
+    root * ${DATA_DIR}/downloads
+    file_server
+  }
+  handle {
+    reverse_proxy 127.0.0.1:${APP_PORT} {
+      header_up X-Forwarded-Proto https
+    }
   }
 }
 
 https://${PUBLIC_IP}:443 {
   tls /etc/reamvault/tls/ip-cert.pem /etc/reamvault/tls/ip-key.pem
   encode gzip zstd
-  reverse_proxy 127.0.0.1:${APP_PORT} {
-    header_up X-Forwarded-Proto https
+  handle_path /downloads/* {
+    root * ${DATA_DIR}/downloads
+    file_server
+  }
+  handle {
+    reverse_proxy 127.0.0.1:${APP_PORT} {
+      header_up X-Forwarded-Proto https
+    }
   }
 }
 
@@ -225,8 +243,14 @@ elif [ -n "${DOMAIN}" ]; then
   cat > /etc/caddy/Caddyfile <<EOF
 ${DOMAIN} {
   encode gzip zstd
-  reverse_proxy 127.0.0.1:${APP_PORT} {
-    header_up X-Forwarded-Proto https
+  handle_path /downloads/* {
+    root * ${DATA_DIR}/downloads
+    file_server
+  }
+  handle {
+    reverse_proxy 127.0.0.1:${APP_PORT} {
+      header_up X-Forwarded-Proto https
+    }
   }
 }
 EOF
@@ -235,8 +259,14 @@ else
 :443 {
   tls /etc/reamvault/tls/ip-cert.pem /etc/reamvault/tls/ip-key.pem
   encode gzip zstd
-  reverse_proxy 127.0.0.1:${APP_PORT} {
-    header_up X-Forwarded-Proto https
+  handle_path /downloads/* {
+    root * ${DATA_DIR}/downloads
+    file_server
+  }
+  handle {
+    reverse_proxy 127.0.0.1:${APP_PORT} {
+      header_up X-Forwarded-Proto https
+    }
   }
 }
 

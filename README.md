@@ -7,14 +7,24 @@ Private, zero-advertisement document scanner, 41-language OCR engine, PDF suite,
 - **Web App & API (`apps/web`)**: Next.js 15 App Router workspace (`/app`), Web Cloud Library (`/dashboard`), Share Center (`/app/share/[id]`), 10+ PDF/Office tools (`/tools/*`), PWA web manifest (`/manifest.webmanifest`), SQLite/PostgreSQL storage, and session-backed REST endpoints (`/api/*`).
 - **Shared Package (`packages/shared`)**: TypeScript store, scan/PDF models, and 41-language OCR catalog (`@reamvault/shared`).
 - **Python Processing Worker (`services/worker`)**: Pure clean-room document worker (`doc_processor.py`) powered by Pillow, Tesseract OCR, `pyzbar`, Ghostscript CLI, and pure-Python DOCX/XLSX/PPTX builders.
-- **Mobile Companion (`apps/mobile`)**: Expo 52 / React Native (`app.reamvault.suite`) client source ready for EAS / Android Gradle builds.
+- **Mobile Client (`apps/android`)**: Native Android app (`app.reamvault.suite`) built via Gradle with camera scan picker, `Downloads` saver for PDF/DOCX/XLSX/PPTX exports, Android Print support, configurable VPS URL, and pinned TLS support for self-hosted IP certificates.
+- **Expo Mobile Prototype (`apps/mobile`)**: Expo 52 / React Native (`app.reamvault.suite`) UI screens backed by `@reamvault/shared`.
 - **E2E & Security Tests (`e2e/`, `apps/web/tests/`, `services/worker/test_doc_processor.py`)**: Unit tests, backend security integration suite, and Playwright + axe verification across all 35 routes.
 
 ---
 
 ## Download from GitHub
 
-### Option A: Clone repository
+### Android App (`.apk`)
+Download the consistently signed release APK directly from GitHub Releases:
+- **Latest Signed APK:** https://github.com/mdtawhidislamtg/reamvault/releases/latest/download/ReamVault-latest.apk
+- **GitHub Releases:** https://github.com/mdtawhidislamtg/reamvault/releases
+
+> **Consistent Upgrade Signing Certificate:** All GitHub release builds are signed automatically by `.github/workflows/android-apk.yml` using a single fixed RSA-2048 keystore stored in encrypted GitHub Actions Secrets (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEY_ALIAS`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_PASSWORD`), with SHA-256 fingerprint:
+> `EF:BC:D1:A4:3F:A3:0E:34:2C:6A:C8:42:AB:CF:63:41:BC:86:44:58:A4:A7:7D:73:1F:45:8C:D3:7D:FC:C9:27`
+> Future releases (`v1.0.1`, `v1.0.2`, ...) increment `versionCode` cleanly with the **exact same signature**, so Android installs updates in place without signature-mismatch errors.
+
+### Option A: Clone repository (Server / Development)
 ```bash
 git clone https://github.com/mdtawhidislamtg/reamvault.git
 cd reamvault

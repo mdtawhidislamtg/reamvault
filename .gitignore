@@ -1,8 +1,16 @@
 *.apk
+*.jks
+*.keystore
+keystore.properties
 apks/
 node_modules/
+deno.lock
 .next/
 .expo/
+.gradle/
+apps/android/build/
+apps/android/app/build/
+apps/android/local.properties
 dist/
 build/
 __pycache__/

@@ -17,6 +17,7 @@ import {
   ScanText,
   Scissors,
   ShieldCheck,
+  Smartphone,
   Stamp,
   Trash2,
 } from 'lucide-react';
@@ -166,6 +167,14 @@ export default function WebLandingPage() {
                     Open Web Dashboard
                   </Button>
                 </Link>
+                <a
+                  href="/downloads/ReamVault-latest.apk"
+                  download
+                  className="inline-flex h-11 items-center gap-2 rounded-md border border-border bg-bg px-4 text-sm font-semibold text-accent-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                >
+                  <Smartphone className="h-4 w-4" aria-hidden="true" />
+                  Download Android APK
+                </a>
               </div>
               <div className="flex flex-wrap gap-4 text-xs text-text-muted">
                 <span className="inline-flex items-center gap-1.5">
